@@ -1,0 +1,44 @@
+name: Deploy 408 Study Desk to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'site-*.zip'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Unpack the static site
+        run: |
+          mkdir site
+          for archive in site-core.zip site-images-{1,2,3}.zip; do
+            unzip -q "$archive" -d site
+          done
+          test -s site/index.html
+          test "$(find site/images -type f | wc -l)" -eq 176
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
