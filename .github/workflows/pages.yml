@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - 'site-*.zip'
+      - 'site-core.zip'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -30,11 +31,8 @@ jobs:
       - name: Unpack the static site
         run: |
           mkdir site
-          for archive in site-core.zip site-images-{1,2,3}.zip; do
-            unzip -q "$archive" -d site
-          done
+          unzip -q site-core.zip -d site
           test -s site/index.html
-          test "$(find site/images -type f | wc -l)" -eq 176
       - name: Upload the site
         uses: actions/upload-pages-artifact@v4
         with:
