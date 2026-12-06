@@ -1,0 +1,87 @@
+.view#algorithmView {
+  width: min(1880px, calc(100vw - 32px));
+  margin-left: 50%;
+  transform: translateX(-50%);
+}
+
+.basic-array-lab .linear-lab-workspace {
+  grid-template-columns: minmax(0, 4fr) minmax(340px, 1fr);
+}
+
+.basic-array-lab .linear-diagram-wrap {
+  max-height: none;
+  overflow: hidden;
+}
+
+.basic-array-lab .linear-diagram {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+}
+
+.basic-array-lab .linear-lab-controls {
+  grid-template-columns: minmax(230px, 1.2fr) minmax(180px, .7fr) minmax(320px, 1.5fr) auto;
+}
+
+.binary-search-lab .linear-lab-controls {
+  grid-template-columns: minmax(250px, 1fr) minmax(360px, 1.6fr) minmax(150px, .55fr) auto;
+}
+
+.basic-array-range path {
+  fill: none;
+  stroke: #78908d;
+  stroke-width: 2.5;
+}
+
+.basic-array-range-label {
+  fill: #4f6764;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.basic-array-range.is-active-range path { stroke: #b17716; }
+.basic-array-range.is-settled-range path { stroke: #23866e; }
+.basic-array-range.is-active.is-look path,
+.basic-array-range.is-active.is-result path { stroke-width: 5; }
+.basic-array-range.is-active.is-decision path { stroke: #b17716; stroke-width: 5; }
+
+.basic-array-lab .array-scene-cell { transition: opacity .18s ease; }
+.basic-array-lab .array-scene-cell.is-settled rect {
+  fill: #e3f2ec;
+  stroke: #4b927e;
+}
+.basic-array-lab .array-scene-cell.is-empty-slot rect {
+  fill: #fff9ef;
+  stroke: #b78b44;
+  stroke-dasharray: 7 5;
+}
+.basic-array-lab .array-scene-cell.is-empty-slot .array-scene-cell-label { fill: #a47831; }
+.basic-array-lab .array-scene-sub { font-size: 12px; }
+
+.basic-array-message {
+  fill: #425d59;
+  font-size: 17px;
+  font-weight: 750;
+}
+
+.basic-array-lab .array-scene-pointer:nth-of-type(2) .array-scene-pointer-label { text-anchor: start; }
+.basic-array-lab .linear-invariant b { color: #205d56; }
+
+@media (max-width: 1280px) {
+  .basic-array-lab .linear-lab-workspace { grid-template-columns: 1fr; }
+  .basic-array-lab .linear-lab-controls,
+  .binary-search-lab .linear-lab-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .basic-array-lab .linear-lab-controls button,
+  .binary-search-lab .linear-lab-controls button { grid-column: 1 / -1; }
+}
+
+@media (max-width: 760px) {
+  .view#algorithmView { width: calc(100vw - 16px); }
+  .basic-array-lab .linear-diagram-wrap { overflow-x: auto; }
+  .basic-array-lab .linear-diagram { width: 900px; min-width: 900px; }
+}
+
+@media (max-width: 720px) {
+  .basic-array-lab .linear-lab-controls,
+  .binary-search-lab .linear-lab-controls { grid-template-columns: 1fr; }
+}

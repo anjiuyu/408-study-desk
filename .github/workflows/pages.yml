@@ -4,39 +4,51 @@ on:
   push:
     branches: [main]
     paths:
-      - 'site-core.zip'
+      - 'index.html'
+      - '打开408学习台.html'
+      - 'src/**'
+      - 'data/**'
+      - 'scripts/**'
+      - 'site-files.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: true
 
 jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Build and check the static site
+        run: |
+          node scripts/build.cjs
+          node scripts/check-loading.cjs
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
   deploy:
+    needs: build
+    permissions:
+      pages: write
+      id-token: write
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Check out the repository
-        uses: actions/checkout@v6
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@v5
-      - name: Unpack the static site
-        run: |
-          mkdir site
-          unzip -q site-core.zip -d site
-          test -s site/index.html
-      - name: Upload the site
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: site
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
