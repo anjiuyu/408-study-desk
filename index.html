@@ -1,0 +1,1855 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>408 学习台</title>
+  <link rel="stylesheet" href="assets/styles/style.css?v=12540efce464b3c7">
+  <link rel="stylesheet" href="assets/styles/hardware-map.css?v=8f22259b8658533f">
+  <link rel="stylesheet" href="assets/styles/cache-mechanism.css?v=6069b2db5934c99e">
+  <link rel="stylesheet" href="assets/styles/co-mechanism-visuals.css?v=02136d78ee655c6b">
+  <link rel="stylesheet" href="assets/styles/mechanism-processes.css?v=f8e57b953582cae7">
+  <link rel="stylesheet" href="assets/styles/heap-adjustment-lab.css?v=17f15c9f17227900">
+  <link rel="stylesheet" href="assets/styles/algorithm-labs.css?v=14f4a189b3783ed0">
+<link rel="stylesheet" href="assets/styles/red-black-tree-lab.css?v=c9040d5661ecf1e5">
+<link rel="stylesheet" href="assets/styles/b-tree-lab.css?v=4829ebc185166d08">
+<link rel="stylesheet" href="assets/styles/external-sort-lab.css?v=6f205d21bf76b644">
+<link rel="stylesheet" href="assets/styles/graph-traversal-lab.css?v=0c3c7e8272fe7561">
+<link rel="stylesheet" href="assets/styles/mst-lab.css?v=4e9185b1113b5b2c">
+<link rel="stylesheet" href="assets/styles/shortest-path-lab.css?v=662d14e23baaa372">
+<link rel="stylesheet" href="assets/styles/dag-analysis-lab.css?v=7c7740108b01e681">
+<link rel="stylesheet" href="assets/styles/search-tree-lab.css?v=3b477f281f883a33">
+<link rel="stylesheet" href="assets/styles/tree-learning-labs.css?v=88bfca2a3495f70a">
+<link rel="stylesheet" href="assets/styles/advanced-tree-labs.css?v=ec6139add1cd7e46">
+<link rel="stylesheet" href="assets/styles/divide-sort-lab.css?v=98fa44dadee32892">
+<link rel="stylesheet" href="assets/styles/stack-learning-labs.css?v=8b84cd4c4efd1157">
+<link rel="stylesheet" href="assets/styles/linear-algorithm-labs.css?v=93195433da66f9d6">
+<link rel="stylesheet" href="assets/styles/disjoint-set-lab.css?v=a580ac6b5554e5d5">
+<link rel="stylesheet" href="assets/styles/basic-array-labs.css?v=adeb56a9b6abc4ef">
+  <link rel="stylesheet" href="assets/styles/layout.css?v=c878882f3393019d">
+  <link rel="stylesheet" href="assets/styles/load-progress.css?v=1f91192aaff7d948">
+</head>
+<body>
+  <header class="hero hero--load-status">
+    <div>
+      <p class="eyebrow">离线 · 四科联动 · 间隔复习</p>
+      <h1>408 学习台</h1>
+      <p class="subtitle">把知识点变成能辨析、能推演、能综合的得分能力。</p>
+    </div>
+    <!-- load overview -->
+    <div class="hero-actions">
+      <button id="startQuiz" class="primary">安排本轮复习</button>
+      <button id="addEntry">＋ 添加卡片</button>
+      <button id="exportData">导出进度</button>
+      <button id="importData">导入</button>
+      <input id="importFile" type="file" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="学习台栏目">
+    <button id="libraryTab" class="tab active" type="button" role="tab" aria-selected="true" aria-controls="libraryView" data-view="library">知识与错题</button>
+    <button id="glossaryTab" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="glossaryView" data-view="glossary">名词解释</button>
+    <button id="mapTab" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="mapView" data-view="map">知识与易错点导图</button>
+    <button id="hardwareTab" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="hardwareView" data-view="hardware">硬件结构</button>
+    <button id="processesTab" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="processesView" data-view="processes">机制过程</button>
+    <button id="algorithmsTab" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="algorithmsView" data-view="algorithms">算法演示</button>
+    <button id="pitfallsTab" class="tab" type="button" role="tab" tabindex="-1" aria-selected="false" aria-controls="pitfallsView" data-view="pitfalls">易错小知识点</button>
+  </nav>
+
+  <section class="global-search-shell" aria-label="全局搜索">
+    <div class="global-search-bar">
+      <span class="global-search-icon" aria-hidden="true">⌕</span>
+      <label class="global-search-field">
+        <span class="sr-only">全局搜索</span>
+        <input id="globalSearch" type="search" placeholder="全局搜索知识卡、错题、易错点和名词解释…" autocomplete="off" aria-controls="globalSearchPanel" aria-expanded="false">
+      </label>
+      <label class="global-search-type">
+        <span class="sr-only">内容类型</span>
+        <select id="globalSearchType" aria-label="全局搜索内容类型">
+          <option value="all">全部内容</option>
+          <option value="knowledge">知识卡</option>
+          <option value="wrong">错题与复盘示例</option>
+          <option value="pitfall">易错点</option>
+          <option value="term">名词解释</option>
+        </select>
+      </label>
+      <kbd>Ctrl K</kbd>
+      <button id="clearGlobalSearch" type="button" class="global-search-clear" hidden>清空</button>
+    </div>
+    <div id="globalSearchPanel" class="global-search-panel" hidden>
+      <div class="global-search-summary">
+        <strong id="globalSearchSummary" aria-live="polite"></strong>
+        <span>点击结果直接查看详情；按 Esc 收起</span>
+      </div>
+      <div id="globalSearchResults" class="global-search-results"></div>
+      <div id="globalSearchEmpty" class="global-search-empty" hidden>没有找到匹配内容，可以换一个关键词或选择“全部内容”。</div>
+    </div>
+  </section>
+
+  <main>
+    <section id="libraryView" class="view active" role="tabpanel" aria-labelledby="libraryTab">
+      <section class="stats" aria-label="学习统计">
+        <div><strong id="totalCount">—</strong><span>全部卡片</span></div>
+        <div><strong id="dueCount">—</strong><span>今日待复习</span></div>
+        <div><strong id="wrongCount">—</strong><span>错题与示例</span></div>
+        <div><strong id="masteredCount">—</strong><span>已熟练</span></div>
+      </section>
+
+      <section class="toolbar library-toolbar" aria-label="筛选知识与错题">
+        <div class="library-primary-filters">
+        <label class="search"><span>检索</span><input id="search" type="search" placeholder="知识点、题干、标签、错因…"></label>
+        <label><span>内容</span><select id="typeFilter"><option value="all">全部</option><option value="knowledge">知识卡</option><option value="wrong">错题与复盘示例</option></select></label>
+        <label><span>科目</span><select id="subjectFilter"><option value="all">全部科目</option></select></label>
+        <label><span>复习</span><select id="dueFilter"><option value="all">全部</option><option value="due">今日到期</option><option value="future">以后复习</option></select></label>
+        </div>
+        <details id="libraryExtraFilters" class="library-extra-filters">
+          <summary>更多筛选与排序 <span id="libraryFilterSummary" aria-live="polite">未限定 · 默认顺序</span></summary>
+          <div class="library-secondary-filters">
+        <label><span>来源</span><select id="sourceKindFilter"><option value="all">全部来源</option><option>考研真题</option><option>练习题</option><option>教材整理</option><option>混合整理</option><option>自编示例</option></select></label>
+        <label><span>教材出处</span><select id="sourceTagFilter"><option value="all">全部出处</option><option value="汤小丹">汤小丹</option></select></label>
+        <label><span>能力</span><select id="skillFilter"><option value="all">全部能力</option><option>定义辨析</option><option>分类判断</option><option>过程推演</option><option>计算应用</option><option>跨章综合</option></select></label>
+        <label><span>掌握度</span><select id="levelFilter"><option value="all">全部</option><option value="unrated">未评级</option><option value="0">陌生</option><option value="1">模糊</option><option value="2">会用</option><option value="3">熟练</option></select></label>
+        <label><span>时间排序</span><select id="sortOrder"><option value="default">默认顺序</option><option value="added_desc">录入时间：新到旧</option><option value="added_asc">录入时间：旧到新</option><option value="review_asc">下次复习：近到远</option><option value="reviewed_desc">最近复习：新到旧</option></select></label>
+          </div>
+        </details>
+      </section>
+      <p id="resultHint" class="result-hint" aria-live="polite"></p>
+      <section id="cardList" class="card-list"></section>
+      <div class="progressive-actions"><button id="loadMoreCards" type="button" class="load-more" hidden></button></div>
+      <div id="emptyState" class="empty" hidden>这里还没有符合条件的卡片，换个筛选条件试试。</div>
+    </section>
+
+    <section id="glossaryView" class="view" role="tabpanel" aria-labelledby="glossaryTab" hidden>
+      <div class="section-head"><div><p class="eyebrow">一句话先认词，需要时再深挖</p><h2>名词解释</h2></div><p>每个名词只解释一次；详情里的关联概念可直接跳转，避免重复套娃。</p></div>
+      <section class="glossary-toolbar">
+        <label class="search"><span>检索名词</span><input id="termSearch" type="search" placeholder="输入名称、别名或解释关键词…"></label>
+        <label><span>分类</span><select id="termCategory"><option value="all">全部分类</option></select></label>
+        <label><span>词条用途</span><select id="termType"><option value="all">全部用途</option><option value="coreConcept">核心概念</option><option value="supportTerm">支撑解释词</option><option value="exampleTerm">例子型词条</option></select></label>
+        <label><span>教材出处</span><select id="termSourceTag"><option value="all">全部出处</option><option value="汤小丹">汤小丹</option></select></label>
+        <div class="glossary-count"><strong id="termVisibleCount">0</strong><span> / <b id="termTotalCount">0</b> 个名词</span></div>
+        <button id="collapseTerms">全部收起</button>
+      </section>
+      <div class="term-type-legend" aria-label="词条用途颜色说明"><span class="type-coreConcept">核心概念</span><span class="type-supportTerm">支撑解释词</span><span class="type-exampleTerm">例子型词条</span></div>
+      <div class="relation-legend" aria-label="补充关系颜色说明"><span class="relation-peer">同级概念</span><span class="relation-parent">上位概念</span></div>
+      <div id="termList" class="term-list"></div>
+      <div class="progressive-actions"><button id="loadMoreTerms" type="button" class="load-more" hidden></button></div>
+      <div id="termEmpty" class="empty" hidden>没有匹配的名词。</div>
+    </section>
+
+    <section id="mapView" class="view" role="tabpanel" aria-labelledby="mapTab" hidden>
+      <div class="section-head"><div><p class="eyebrow">知识主干与易错边界在同一小节合流</p><h2>知识与易错点思维导图</h2></div><p>易错条目优先归入对应小节；无法可靠细分的才收入本节“易错点（未细分）”，不再散落在小节列表之后。</p></div>
+      <section class="mind-toolbar" aria-label="思维导图控制">
+        <div><label class="mind-filter"><span>科目</span><select id="mindSubjectSelect"></select></label><strong id="mindSubject" hidden>操作系统</strong><span id="mindOutlineLabel"></span></div>
+        <div>
+          <label class="mind-filter legacy-mind-filter"><span>导图内容</span><select id="mindContentScope"><option value="combined">知识点＋易错点</option><option value="knowledge">只看知识点</option><option value="pitfalls">只看易错点</option></select></label>
+          <label class="mind-filter legacy-mind-filter"><span>知识范围</span><select id="mindKnowledgeScope"><option value="syllabus">只看考纲知识点</option><option value="all">查看全部知识点</option></select></label>
+          <fieldset id="mindOsLayers" class="mind-checkboxes" aria-label="操作系统导图显示内容" hidden>
+            <legend>显示内容</legend>
+            <label class="mind-check"><input id="mindShowSyllabus" type="checkbox" checked><span>考纲知识点</span></label>
+            <label class="mind-check"><input id="mindShowSupplementary" type="checkbox"><span>辅助知识点</span></label>
+            <label class="mind-check"><input id="mindShowPitfalls" type="checkbox" checked><span>易错点</span></label>
+            <label class="mind-check"><input id="mindShowTang" type="checkbox" checked><span>汤小丹出处</span></label>
+          </fieldset>
+          <button id="expandMindMap" type="button">全部展开</button><button id="collapseMindMap" type="button">全部收起</button>
+        </div>
+      </section>
+      <div class="mind-legend" aria-label="导图叶节点说明"><span class="scope-syllabus">考纲知识点</span><span class="scope-supplementary">辅助知识点</span><span class="pitfall-badge">易错边界</span><span id="mindTangLegend" class="source-tag" hidden>出处：汤小丹</span></div>
+      <div id="mindMap" class="mind-map" aria-label="知识与易错点思维导图"></div>
+    </section>
+
+    <section id="hardwareView" class="view" role="tabpanel" aria-labelledby="hardwareTab" hidden>
+      <div class="section-head hardware-section-head">
+        <div>
+          <p class="eyebrow">结构位置 · 逻辑关系 · 语义下钻</p>
+          <h2>408 硬件结构图谱</h2>
+        </div>
+        <p>按整机、部件、内部实现逐层查看计算机组成原理与操作系统依赖的硬件；父层总线和接口会在子层保留为浅色上下文，使跨层信号、数据和控制关系前后一致。</p>
+      </div>
+
+      <section class="hardware-toolbar" aria-label="硬件结构图控制">
+        <nav id="hardwareBreadcrumb" class="hardware-breadcrumb" aria-label="当前位置"></nav>
+        <div class="hardware-toolbar-actions">
+          <span id="hardwareLevelBadge" class="hardware-level-badge">整机层</span>
+          <button id="hardwareReset" type="button">复位视图</button>
+        </div>
+      </section>
+
+      <div id="hardwarePerspectiveTabs" class="hardware-perspectives" role="group" aria-label="选择结构关系">
+        <button type="button" data-hardware-root="computer" class="active">
+          <b>整机结构</b><span>CPU、存储、总线与 I/O 的位置和通路</span>
+        </button>
+        <button type="button" data-hardware-root="storage-hierarchy">
+          <b>存储层次</b><span>寄存器、Cache、主存与外存的层级关系</span>
+        </button>
+        <button type="button" data-hardware-root="os-hardware">
+          <b>操作系统硬件底座</b><span>特权控制、MMU、主存、I/O、外存与多处理器</span>
+        </button>
+      </div>
+
+      <div id="hardwareWorkspace" class="hardware-workspace">
+        <div id="hardwareFullscreenControls" class="hardware-fullscreen-controls" aria-label="全窗口图谱控制" hidden>
+          <button id="hardwareFullscreenBack" type="button" disabled>← 返回上层</button>
+          <button id="hardwareFullscreenMechanism" type="button" aria-pressed="false" hidden>进入机制演示</button>
+          <button id="hardwareFullscreenExit" type="button">退出全屏</button>
+          <button id="hardwareFullscreenClear" type="button">取消选中</button>
+        </div>
+        <section class="hardware-canvas-card" aria-labelledby="hardwareCanvasTitle">
+          <div class="hardware-canvas-heading">
+            <button id="hardwareBack" type="button" class="hardware-back" disabled>← 返回上层</button>
+            <div>
+              <p id="hardwareCanvasKicker">COMPUTER INTERCONNECT</p>
+              <h3 id="hardwareCanvasTitle">整机结构与系统总线</h3>
+            </div>
+            <p id="hardwareCanvasHint">单击查看详情 · 双击带下钻标记的节点进入内部</p>
+            <button id="hardwareFullscreen" type="button" aria-pressed="false" title="在当前浏览器窗口中展开图谱" disabled><span aria-hidden="true">⛶</span> 全屏查看</button>
+          </div>
+
+          <div id="hardwareSceneModes" class="hardware-scene-modes" role="group" aria-label="选择结构或机制视图" hidden>
+            <button type="button" data-hardware-mode="structure" class="active">结构视图</button>
+            <button type="button" data-hardware-mode="mechanism">机制演示</button>
+          </div>
+
+          <div id="hardwareStage" class="hardware-stage" data-scene="computer">
+            <div class="hardware-grid" aria-hidden="true"></div>
+            <p id="hardwareLoadStatus" class="hardware-load-status" role="status" hidden></p>
+            <div class="hardware-camera-controls" aria-label="画布视角控制">
+              <button id="hardwareZoomOut" type="button" aria-label="缩小画布">−</button>
+              <button id="hardwareFitView" type="button">适应</button>
+              <span id="hardwareZoomPercent">100%</span>
+              <button id="hardwareZoomIn" type="button" aria-label="放大画布">＋</button>
+            </div>
+            <div class="hardware-camera">
+            <div id="hardwareSceneHost" class="hardware-scene-host"><p class="view-load-state">首次进入时载入硬件结构图…</p></div>
+            </div>
+            <div id="hardwareMechanismHost" class="hardware-mechanism-host cache-mechanism-host" hidden></div>
+            <p class="hardware-camera-hint">拖动空白区域移动视角 · Ctrl + 滚轮缩放</p>
+            <div class="hardware-zoom-indicator" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <b id="hardwareZoomLabel">1.0×</b>
+            </div>
+          </div>
+        </section>
+
+        <aside class="hardware-detail" aria-live="polite">
+          <div class="hardware-detail-topline">
+            <span id="hardwareDetailType">核心部件</span>
+            <b id="hardwareDetailCode">CPU</b>
+          </div>
+          <h3 id="hardwareDetailName">中央处理器</h3>
+          <div class="hardware-detail-keypoint">
+            <span>一句话看懂</span>
+            <p id="hardwareDetailSummary">执行指令并控制计算机各部件协调工作的核心硬件。</p>
+          </div>
+
+          <div class="hardware-detail-flow" aria-label="当前节点的上下游主线">
+            <span><small>上游</small><b id="hardwareDetailUpstream">指令与数据</b></span>
+            <i aria-hidden="true">→</i>
+            <span class="is-current"><small>当前</small><b id="hardwareDetailFlowCurrent">CPU</b></span>
+            <i aria-hidden="true">→</i>
+            <span><small>下游</small><b id="hardwareDetailDownstream">结果与控制</b></span>
+          </div>
+
+          <div class="hardware-detail-group">
+            <h4>它在整体中负责什么</h4>
+            <p id="hardwareDetailPosition">位于主机内部，通过系统总线与主存和 I/O 接口交换信息。</p>
+          </div>
+          <div class="hardware-detail-group">
+            <h4>工作主线</h4>
+            <ol id="hardwareDetailOperation" class="hardware-detail-operation"></ol>
+          </div>
+          <div class="hardware-detail-group">
+            <h4>最需要记住的特点</h4>
+            <ul id="hardwareDetailFeatures"></ul>
+          </div>
+          <details class="hardware-detail-connections">
+            <summary>查看全部直接连接 <b id="hardwareDetailConnectionCount">0</b></summary>
+            <ul id="hardwareDetailConnections"></ul>
+          </details>
+          <button id="hardwareEnter" type="button" class="primary hardware-enter">
+            <span>进入 CPU 内部</span><b>↗</b>
+          </button>
+          <p id="hardwareDetailHint" class="hardware-detail-hint">进入后显示 CPU 内部组成与连接。</p>
+        </aside>
+      </div>
+
+      <div id="hardwareLegend" class="hardware-legend" aria-label="结构图图例"></div>
+
+    </section>
+
+    <section id="processesView" class="view" role="tabpanel" aria-labelledby="processesTab" hidden>
+      <div class="section-head process-section-head">
+        <div>
+          <p class="eyebrow">静态骨架 · 分步动作 · 状态变化</p>
+          <h2>408 机制过程</h2>
+        </div>
+        <p>独立于硬件结构图，专门回答“下一步发生什么、谁改变了什么状态、为什么走这条分支”。每一步只强化当前动作，必要的跨层对象保留为浅色上下文。</p>
+      </div>
+
+      <section class="process-toolbar" aria-label="机制过程选择">
+        <div id="processSubjectTabs" class="process-subject-tabs" role="group" aria-label="按科目筛选"></div>
+        <label class="process-scene-select">
+          <span>当前场景</span>
+          <select id="processSceneSelect"></select>
+        </label>
+        <div class="process-priority">
+          <span id="processPriorityBadge">P0 核心</span>
+          <b id="processSceneCount"></b>
+        </div>
+      </section>
+
+      <div class="process-workspace">
+        <section class="process-stage-card" aria-labelledby="processSceneTitle">
+          <header class="process-stage-heading">
+            <div>
+              <p id="processSceneKicker">CORE MECHANISM</p>
+              <h3 id="processSceneTitle">机制场景</h3>
+            </div>
+            <p id="processSceneSubtitle"></p>
+          </header>
+          <div id="processScenarioTabs" class="process-scenario-tabs" role="tablist" aria-label="选择情形" hidden></div>
+          <div id="processStepTrack" class="process-step-track" role="tablist" aria-label="过程步骤"></div>
+          <div id="processCanvas" class="process-canvas">
+            <div class="process-zoom-controls" aria-label="画布视角控制">
+              <button id="processZoomOut" type="button" aria-label="缩小画布">−</button>
+              <button id="processZoomFit" type="button">适应</button>
+              <span id="processZoomValue" data-zoom-level aria-live="polite">100%</span>
+              <button id="processZoomIn" type="button" aria-label="放大画布">＋</button>
+            </div>
+            <p class="view-load-state">首次进入时加载机制过程图…</p>
+          </div>
+          <footer class="process-player">
+            <div class="process-player-controls">
+              <button id="processPrev" type="button" aria-label="上一步">← 上一步</button>
+              <button id="processPlay" type="button" class="primary" aria-label="自动播放">▶ 播放</button>
+              <button id="processNext" type="button" aria-label="下一步">下一步 →</button>
+              <button id="processReset" type="button">回到起点</button>
+            </div>
+            <span id="processStepIndex" aria-live="polite"></span>
+          </footer>
+        </section>
+
+        <aside class="process-detail" aria-live="polite">
+          <span id="processStepBadge">步骤 1</span>
+          <h3 id="processStepTitle">当前动作</h3>
+          <p id="processStepSummary"></p>
+          <section>
+            <h4>本步动作</h4>
+            <ol id="processActionList"></ol>
+          </section>
+          <section>
+            <h4>状态结果</h4>
+            <p id="processOutcome"></p>
+          </section>
+          <section>
+            <h4>关联知识卡</h4>
+            <div id="processKnowledgeLinks" class="process-knowledge-links"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <section id="algorithmsView" class="view" role="tabpanel" aria-labelledby="algorithmsTab" hidden>
+      <div class="section-head">
+        <div><p class="eyebrow">完整结构 · 连续动作 · 判断依据同步</p><h2>数据结构算法演示</h2></div>
+        <p>每一步都保留完整结构；右侧按“看哪里—判断什么—发生什么”解释，结构变化以真实移动、旋转或着色呈现。</p>
+      </div>
+
+      <div id="algorithmLabHost" class="algorithm-lab-host">
+        <details id="algorithmDirectory" class="algorithm-directory">
+          <summary id="algorithmDirectorySummary"><span class="algorithm-directory-label">当前实验台</span> <strong id="algorithmCurrentLabel">红黑树</strong> <span class="algorithm-directory-toggle"><span class="when-closed">展开目录</span><span class="when-open">收起目录</span> · 22 项</span></summary>
+          <nav class="algorithm-lab-tabs" role="tablist" aria-label="选择算法实验台">
+            <div class="algorithm-category" role="presentation">
+              <p class="algorithm-category-title">查找、串与散列</p>
+              <div class="algorithm-category-items" role="presentation">
+                <button id="algorithmBinarySearchTab" type="button" role="tab" aria-selected="false" aria-controls="binarySearchAlgorithmPanel" data-algorithm="binary-search" tabindex="-1">折半查找</button>
+                <button id="algorithmKmpTab" type="button" role="tab" aria-selected="false" aria-controls="kmpAlgorithmPanel" data-algorithm="kmp" tabindex="-1">KMP</button>
+                <button id="algorithmHashTab" type="button" role="tab" aria-selected="false" aria-controls="hashAlgorithmPanel" data-algorithm="hash" tabindex="-1">散列表</button>
+              </div>
+            </div>
+            <div class="algorithm-category" role="presentation">
+              <p class="algorithm-category-title">排序</p>
+              <div class="algorithm-category-items" role="presentation">
+                <button id="algorithmInsertionSortTab" type="button" role="tab" aria-selected="false" aria-controls="insertionSortAlgorithmPanel" data-algorithm="insertion-sort" tabindex="-1">插入排序</button>
+                <button id="algorithmElementarySortTab" type="button" role="tab" aria-selected="false" aria-controls="elementarySortAlgorithmPanel" data-algorithm="elementary-sort" tabindex="-1">冒泡 / 选择排序</button>
+                <button id="algorithmDivideSortTab" type="button" role="tab" aria-selected="false" aria-controls="divideSortAlgorithmPanel" data-algorithm="divide-sort" tabindex="-1">快速 / 归并排序</button>
+                <button id="algorithmHeapTab" type="button" role="tab" aria-selected="false" aria-controls="heapAlgorithmPanel" data-algorithm="heap" tabindex="-1">堆调整</button>
+                <button id="algorithmExternalSortTab" type="button" role="tab" aria-selected="false" aria-controls="externalSortAlgorithmPanel" data-algorithm="external-sort" tabindex="-1">外部排序</button>
+              </div>
+            </div>
+            <div class="algorithm-category" role="presentation">
+              <p class="algorithm-category-title">二叉树与编码</p>
+              <div class="algorithm-category-items" role="presentation">
+                <button id="algorithmTreeTraversalTab" type="button" role="tab" aria-selected="false" aria-controls="treeTraversalAlgorithmPanel" data-algorithm="tree-traversal" tabindex="-1">二叉树遍历</button>
+                <button id="algorithmTreeRebuildTab" type="button" role="tab" aria-selected="false" aria-controls="treeRebuildAlgorithmPanel" data-algorithm="tree-rebuild" tabindex="-1">遍历序列重建树</button>
+                <button id="algorithmThreadedTreeTab" type="button" role="tab" aria-selected="false" aria-controls="threadedTreeAlgorithmPanel" data-algorithm="threaded-tree" tabindex="-1">线索二叉树</button>
+                <button id="algorithmHuffmanTab" type="button" role="tab" aria-selected="false" aria-controls="huffmanAlgorithmPanel" data-algorithm="huffman" tabindex="-1">哈夫曼树与编码</button>
+              </div>
+            </div>
+            <div class="algorithm-category" role="presentation">
+              <p class="algorithm-category-title">搜索树与平衡</p>
+              <div class="algorithm-category-items" role="presentation">
+                <button id="algorithmSearchTreeTab" type="button" role="tab" aria-selected="false" aria-controls="searchTreeAlgorithmPanel" data-algorithm="search-tree" tabindex="-1">BST / AVL</button>
+                <button id="algorithmRedBlackTab" type="button" role="tab" aria-selected="true" aria-controls="redBlackAlgorithmPanel" data-algorithm="red-black">红黑树</button>
+                <button id="algorithmBTreeTab" type="button" role="tab" aria-selected="false" aria-controls="bTreeAlgorithmPanel" data-algorithm="b-tree" tabindex="-1">B 树</button>
+              </div>
+            </div>
+            <div class="algorithm-category" role="presentation">
+              <p class="algorithm-category-title">图与集合</p>
+              <div class="algorithm-category-items" role="presentation">
+                <button id="algorithmGraphTraversalTab" type="button" role="tab" aria-selected="false" aria-controls="graphTraversalAlgorithmPanel" data-algorithm="graph-traversal" tabindex="-1">DFS / BFS</button>
+                <button id="algorithmMstTab" type="button" role="tab" aria-selected="false" aria-controls="mstAlgorithmPanel" data-algorithm="mst" tabindex="-1">Prim / Kruskal</button>
+                <button id="algorithmShortestPathTab" type="button" role="tab" aria-selected="false" aria-controls="shortestPathAlgorithmPanel" data-algorithm="shortest-path" tabindex="-1">Dijkstra / Floyd</button>
+                <button id="algorithmDagTab" type="button" role="tab" aria-selected="false" aria-controls="dagAlgorithmPanel" data-algorithm="dag-analysis" tabindex="-1">拓扑排序 / 关键路径</button>
+                <button id="algorithmDisjointSetTab" type="button" role="tab" aria-selected="false" aria-controls="disjointSetAlgorithmPanel" data-algorithm="disjoint-set" tabindex="-1">并查集</button>
+              </div>
+            </div>
+            <div class="algorithm-category" role="presentation">
+              <p class="algorithm-category-title">栈与递归</p>
+              <div class="algorithm-category-items" role="presentation">
+                <button id="algorithmExpressionTab" type="button" role="tab" aria-selected="false" aria-controls="expressionAlgorithmPanel" data-algorithm="expression" tabindex="-1">表达式转换与求值</button>
+                <button id="algorithmRecursionTab" type="button" role="tab" aria-selected="false" aria-controls="recursionAlgorithmPanel" data-algorithm="recursion" tabindex="-1">递归调用与返回</button>
+              </div>
+            </div>
+          </nav>
+        </details>
+        <p id="algorithmLoadState" class="algorithm-load-state" role="status" hidden></p>
+
+        <section id="redBlackAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmRedBlackTab">
+          <section class="rb-lab" aria-labelledby="rbLabTitle">
+            <div class="rb-lab-controls">
+              <label><span>关键情形</span><select id="rbPreset">
+                <option value="insert-mixed">插入：变色与双旋</option>
+                <option value="insert-line">插入：外侧单旋</option>
+                <option value="delete-double-black">删除：双黑与兄弟红</option>
+                <option value="delete-near-red">删除：近侄红转远侄红</option>
+              </select></label>
+              <label><span>操作</span><select id="rbOperation"><option value="insert">插入</option><option value="delete">删除</option></select></label>
+              <label class="rb-values-field"><span>构造初始树的插入序列</span><input id="rbInitialValues" type="text" inputmode="numeric" aria-describedby="rbInputRule" placeholder="例如：41, 38, 31, 12, 19"></label>
+              <label><span>操作关键字</span><input id="rbTargetValue" type="number" value="8"></label>
+              <button id="rbBuild" type="button" class="primary">生成操作过程</button>
+              <p id="rbInputError" class="rb-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="rb-lab-workspace">
+              <section class="rb-visual-card">
+                <header class="rb-step-head">
+                  <div><span id="rbStepBadge">1 / 1</span><h3 id="rbStepPhase">建立初始红黑树</h3></div>
+                  <p id="rbStepFormula" class="rb-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="rb-lab-actions algorithm-player" aria-label="红黑树步骤控制">
+                  <button id="rbPrevious" type="button">← 上一步</button>
+                  <button id="rbPlay" type="button" class="primary">自动播放</button>
+                  <button id="rbNext" type="button">下一步 →</button>
+                  <button id="rbReset" type="button">回到起点</button>
+                </div>
+                <svg id="rbTree" class="rb-tree" role="img" aria-label="红黑树插入与删除调整的完整树结构"></svg>
+                <div id="rbInvariantStrip" class="rb-invariant-strip" aria-label="当前红黑树性质状态"></div>
+              </section>
+
+              <aside class="rb-code-card">
+                <h3 id="rbLabTitle">红黑树操作实验台</h3>
+                <p id="rbActionSummary" class="rb-action-summary" aria-live="polite"></p>
+                <div class="rb-action-focus" aria-label="当前动作与树结构联动说明">
+                  <button id="rbActionLook" type="button" class="rb-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="rbActionLookText"></span></button>
+                  <button id="rbActionDecision" type="button" class="rb-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="rbActionDecisionText"></span></button>
+                  <button id="rbActionResult" type="button" class="rb-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="rbActionResultText"></span></button>
+                </div>
+                <p class="rb-action-hint">自动播放依次执行“看—判—变”。点击任一讲解可重播该层动作，并反向强调左侧对应节点和连接。</p>
+                <h4 class="rb-code-title">同步伪代码</h4>
+                <ol id="rbPseudocode" class="rb-pseudocode"></ol>
+                <p id="rbInputRule" class="rb-precondition"><b>输入约定：</b>关键字互不相同。初始序列先按标准红黑树插入构造，再单独演示一次插入或删除。</p>
+              </aside>
+            </div>
+
+            <section class="rb-knowledge" aria-labelledby="rbKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="rbKnowledgeTitle">为什么要旋转、变色与修复“双黑”</h3><p>先看操作目的，再把每一步动作放回五条性质中理解。</p></header>
+              <div class="rb-knowledge-grid">
+                <article><h4>目的：让动态查找仍保持对数高度</h4><p>普通二叉排序树可能退化成链。红黑树不追求左右子树高度完全相等，而用颜色和黑高限制最长路径，使查找、插入、删除的最坏时间保持 O(log n)。</p></article>
+                <article><h4>核心不变量</h4><ol><li>每个结点非红即黑。</li><li>根结点为黑。</li><li>所有 NIL 外部叶结点为黑。</li><li>红结点不能有红孩子。</li><li>任一结点到后代 NIL 的每条路径黑结点数相同。</li></ol><p>最后一条保持各方向的“黑色骨架”等高；红色结点只允许插在骨架之间。</p></article>
+                <article><h4>插入思路：先染红，再消除连续红</h4><p>新结点先染红，不会立即增加任一路径的黑高。若父结点为黑就结束；若父结点为红，则检查叔结点：叔红时把冲突向上转移，叔黑时通过单旋或双旋把连续红改造成可着色的局部结构。</p></article>
+                <article><h4>删除思路：补回少掉的一个黑色</h4><p>删除红结点通常不影响黑高；删除黑结点时，替代位置可暂记为“双黑”。修复围绕兄弟和两个侄结点展开：有时通过变色把亏欠上移，有时旋转并借用兄弟一侧的黑色在局部消除。</p></article>
+                <article><h4>旋转与变色各自做什么</h4><p><b>旋转</b>改变局部父子关系但保持中序次序，因此不会破坏二叉排序树的关键字顺序。<b>变色</b>重新分配局部黑高与红色冲突。两者配合，才能同时恢复“有序”和“近似平衡”。</p></article>
+                <article><h4>复杂度与考试边界</h4><p>查找、插入、删除均为 O(log n)。插入修复最多两次旋转；删除的双黑可能向上传播，不能套用“最多两次旋转”。红黑树不是严格高度平衡树，NIL 也必须计入性质判断。</p></article>
+              </div>
+              <aside class="rb-reading-guide"><b>阅读主线：</b>先沿高亮路径找到操作位置 → 观察暂时破坏的是“连续红”还是“黑高” → 根据父、叔或兄弟、侄结点颜色选分支 → 跟随旋转和变色 → 用性质状态确认修复完成。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="bTreeAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmBTreeTab" hidden>
+          <section class="bt-lab" aria-labelledby="btLabTitle">
+            <div class="bt-lab-controls">
+              <label><span>关键情形</span><select id="btPreset">
+                <option value="search-hit">查找：结点内定位并跨层下降</option>
+                <option value="insert-direct">插入：终端结点直接插入</option>
+                <option value="insert-cascade">插入：连锁分裂并产生新根</option>
+                <option value="delete-internal-borrow">删除：前驱替换并借位</option>
+                <option value="delete-merge-root">删除：连锁合并与根收缩</option>
+              </select></label>
+              <label><span>阶数 m</span><input id="btOrder" type="number" min="3" max="7" value="5" aria-describedby="btInputRule"></label>
+              <label><span>操作</span><select id="btOperation"><option value="search">查找</option><option value="insert">插入</option><option value="delete">删除</option></select></label>
+              <label class="bt-values-field"><span>构造初始树的插入序列</span><input id="btInitialValues" type="text" inputmode="numeric" aria-describedby="btInputRule" placeholder="例如：1, 2, 3, 4, 5, 6"></label>
+              <label><span>操作关键字</span><input id="btTargetValue" type="number" value="17"></label>
+              <button id="btBuild" type="button" class="primary">生成操作过程</button>
+              <p id="btInputError" class="bt-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="bt-lab-workspace">
+              <section class="bt-visual-card">
+                <header class="bt-step-head">
+                  <div><span id="btStepBadge">1 / 1</span><h3 id="btStepPhase">建立初始 B 树</h3></div>
+                  <p id="btStepFormula" class="bt-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="bt-lab-actions algorithm-player" aria-label="B 树步骤控制">
+                  <button id="btPrevious" type="button">← 上一步</button>
+                  <button id="btPlay" type="button" class="primary">自动播放</button>
+                  <button id="btNext" type="button">下一步 →</button>
+                  <button id="btReset" type="button">回到起点</button>
+                </div>
+                <svg id="btTree" class="bt-tree" role="img" aria-label="B 树查找、插入与删除调整的完整树结构"></svg>
+                <div id="btInvariantStrip" class="bt-invariant-strip" aria-label="当前 B 树性质状态"></div>
+              </section>
+
+              <aside class="bt-code-card">
+                <h3 id="btLabTitle">B 树基本操作实验台</h3>
+                <p id="btActionSummary" class="bt-action-summary" aria-live="polite"></p>
+                <div class="bt-action-focus" aria-label="当前动作与 B 树结构联动说明">
+                  <button id="btActionLook" type="button" class="bt-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="btActionLookText"></span></button>
+                  <button id="btActionDecision" type="button" class="bt-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="btActionDecisionText"></span></button>
+                  <button id="btActionResult" type="button" class="bt-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="btActionResultText"></span></button>
+                </div>
+                <p class="bt-action-hint">自动播放依次执行“看—判—变”。点击任一讲解可重播该层动作，并反向强调左侧对应结点、关键字和连接。</p>
+                <h4 class="bt-code-title">同步伪代码</h4>
+                <ol id="btPseudocode" class="bt-pseudocode"></ol>
+                <p id="btInputRule" class="bt-precondition"><b>输入约定：</b>本实验采用 m 阶 B 树：每个结点至多有 m 个孩子、m−1 个关键字；除根外结点至少有 ⌈m/2⌉ 个孩子，即至少 ⌈m/2⌉−1 个关键字。关键字互不相同。</p>
+              </aside>
+            </div>
+
+            <section class="bt-knowledge" aria-labelledby="btKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="btKnowledgeTitle">B 树为什么能用较少的外存访问完成动态查找</h3><p>先理解一个结点为何容纳多个关键字，再观察分裂、借位和合并如何把所有终端结点维持在同一层。</p></header>
+              <div class="bt-knowledge-grid">
+                <article><h4>m 阶口径与核心性质</h4><p>m 阶表示每个结点至多有 m 个孩子，因此至多保存 m−1 个关键字。除根外，非终端结点至少有 ⌈m/2⌉ 个孩子；所有终端结点位于同一层。一个含 k 个关键字的非终端结点有 k+1 个孩子，各孩子分别负责相邻关键字划分出的值域。</p></article>
+                <article><h4>查找：结点内定位，再选择一条孩子路径</h4><p>先在当前结点的有序关键字中查找第一个不小于目标的关键字。若相等则成功；否则目标只可能落在该位置对应的一个区间，于是沿唯一孩子指针下降。树高较低，使外存访问次数主要取决于经过的层数。</p></article>
+                <article><h4>插入：先落到终端，再让分裂向上</h4><p>新关键字总是先按序插入终端结点。若未超过 m−1 个关键字就结束；若溢出，则把中间关键字提升到父结点，左右关键字分成两个结点。父结点也可能因此溢出，分裂会逐层向上；根分裂时建立新根，树高增加 1。</p></article>
+                <article><h4>删除：先完成逻辑删除，再修复下溢</h4><p>若目标位于内部结点，先用前驱或后继关键字替换，把问题转化为终端结点删除。删除后若仍达到最少关键字数即可结束；否则才进入借位或合并。这个顺序能把复杂的内部删除统一成终端结点的容量修复。</p></article>
+                <article><h4>借位与合并分别解决什么</h4><p><b>借位</b>要求相邻兄弟有多余关键字：父分隔关键字下移，兄弟边界关键字上移，局部结点数不变。<b>合并</b>用于兄弟都处在下限时：把父分隔关键字和两个相邻结点合成一个结点，父结点少一个关键字，因而可能继续向上产生下溢。</p></article>
+                <article><h4>根、树高与复杂度</h4><p>根是容量下限的例外：非空且不是终端时至少有两个孩子。删除后若空根只剩一个孩子，就让该孩子成为新根，树高减少 1。树高为 O(log<sub>⌈m/2⌉</sub> n)，查找、插入和删除都只沿有限的根到终端路径传播；结点内查找的具体代价还取决于采用顺序查找还是二分查找。</p></article>
+                <article><h4>术语、确定性约定与考试边界</h4><p>B 树也常写作 B-树，这里的连字符不是“减号”。“m 阶”通常指最大孩子数，不是当前孩子数。为使同一输入稳定复现，本实验在溢出为 m 个关键字时固定提升第 ⌈m/2⌉ 个关键字（从 1 开始计数）；下溢时固定先尝试左借、再右借，不能借时优先与左兄弟合并。教材若采用另一种合法中位选择，具体形状可能不同，但容量、值域和同层性质不变。</p></article>
+              </div>
+              <aside class="bt-reading-guide"><b>阅读主线：</b>先在结点内部确定目标区间 → 沿唯一孩子路径下降 → 插入后检查是否溢出，删除后检查是否下溢 → 优先借位，不能借再合并 → 必要时把修复向父结点传播 → 最后检查容量、值域和终端同层性质。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="heapAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmHeapTab" hidden>
+          <section class="heap-lab" aria-labelledby="heapLabTitle">
+        <div class="heap-lab-controls">
+          <label><span>顺序存储数组</span><input id="heapValues" type="text" inputmode="numeric" aria-describedby="heapPrecondition" placeholder="例如：4, 10, 8, 5, 1, 3, 2"></label>
+          <label><span>调整起点下标</span><input id="heapStartIndex" type="number" min="0" max="14" value="0"></label>
+          <button id="heapBuild" type="button" class="primary">生成调整过程</button>
+          <p id="heapInputError" class="heap-input-error" role="alert" hidden></p>
+        </div>
+
+        <div class="heap-lab-workspace">
+          <section class="heap-visual-card">
+            <header class="heap-step-head">
+              <div><span id="heapStepBadge">1 / 1</span><h3 id="heapStepPhase">确定起点</h3></div>
+              <p id="heapStepFormula" class="heap-step-formula" aria-live="polite"></p>
+            </header>
+            <div class="heap-lab-actions algorithm-player" aria-label="堆调整步骤控制">
+              <button id="heapPrevious" type="button">← 上一步</button>
+              <button id="heapPlay" type="button" class="primary">自动播放</button>
+              <button id="heapNext" type="button">下一步 →</button>
+              <button id="heapReset" type="button">回到起点</button>
+            </div>
+            <svg id="heapTree" class="heap-tree" role="img" aria-label="最大堆向下调整的完全二叉树"></svg>
+            <div class="heap-array-shell"><span>同一状态的顺序存储</span><div id="heapArray" class="heap-array" aria-label="堆数组"></div></div>
+          </section>
+
+          <aside class="heap-code-card">
+            <h3 id="heapLabTitle">最大堆向下调整</h3>
+            <p id="heapActionSummary" class="heap-action-summary" aria-live="polite"></p>
+            <div class="heap-action-focus" aria-label="当前动作与图形联动说明">
+              <button id="heapActionLook" type="button" class="heap-action-item is-look" aria-pressed="false">
+                <small>① 看哪里</small><span id="heapActionLookText"></span>
+              </button>
+              <button id="heapActionDecision" type="button" class="heap-action-item is-decision" aria-pressed="false">
+                <small>② 判断什么</small><span id="heapActionDecisionText"></span>
+              </button>
+              <button id="heapActionResult" type="button" class="heap-action-item is-result" aria-pressed="false">
+                <small>③ 发生什么</small><span id="heapActionResultText"></span>
+              </button>
+            </div>
+            <p class="heap-action-hint">自动播放会依次联动“看—判—变”；悬停可临时定位，点击可重播这一层动作。</p>
+            <h4 class="heap-code-title">同步伪代码</h4>
+            <ol id="heapPseudocode" class="heap-pseudocode">
+              <li data-line="1">令 i 等于需要向下调整的起点</li>
+              <li data-line="2">若存在孩子，选择值更大的孩子 child</li>
+              <li data-line="3">若 A[i] ≥ A[child]，局部堆序已经恢复</li>
+              <li data-line="4">否则交换 A[i] 与 A[child]，令 i = child</li>
+              <li data-line="5">到达叶节点或满足堆序，调整结束</li>
+            </ol>
+            <p id="heapPrecondition" class="heap-precondition"><b>使用前提：</b>起点的左右子树已经分别是最大堆，只有起点可能破坏堆序。</p>
+          </aside>
+        </div>
+
+          </section>
+        </section>
+
+        <section id="externalSortAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmExternalSortTab" hidden>
+          <section class="es-lab" aria-labelledby="esLabTitle">
+            <div class="es-lab-controls">
+              <label><span>场景</span><select id="esScene" aria-describedby="esInputRule">
+                <option value="workflow">外部归并总流程与 I/O</option>
+                <option value="loser-tree">k 路归并与败者树</option>
+                <option value="replacement-selection">置换选择生成初始归并段</option>
+                <option value="optimal-merge">最佳归并树与虚段</option>
+              </select></label>
+              <label><span>关键情形</span><select id="esPreset"></select></label>
+              <label class="es-data-field"><span id="esDataLabel">初始归并段长度</span><input id="esData" type="text" aria-describedby="esInputRule" placeholder="例如：3, 3, 3, 3, 3, 3, 3, 3"></label>
+              <label id="esKField"><span>归并路数 k</span><input id="esK" type="number" min="2" max="6" value="3"></label>
+              <label id="esCapacityField" hidden><span>工作区容量 W</span><input id="esCapacity" type="number" min="2" max="8" value="4"></label>
+              <button id="esBuild" type="button" class="primary">生成机制过程</button>
+              <p id="esInputError" class="es-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="es-lab-workspace">
+              <section class="es-visual-card">
+                <header class="es-step-head">
+                  <div><span id="esStepBadge">1 / 1</span><h3 id="esStepPhase">建立外存—内存—外存骨架</h3></div>
+                  <p id="esStepFormula" class="es-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="es-lab-actions algorithm-player" aria-label="外部排序步骤控制">
+                  <button id="esPrevious" type="button">← 上一步</button>
+                  <button id="esPlay" type="button" class="primary">自动播放</button>
+                  <button id="esNext" type="button">下一步 →</button>
+                  <button id="esReset" type="button">回到起点</button>
+                </div>
+                <svg id="esDiagram" class="es-tree" role="img" aria-label="外部排序完整结构与动态过程"></svg>
+                <div id="esInvariantStrip" class="es-invariant-strip" aria-label="当前外部排序状态"></div>
+              </section>
+
+              <aside class="es-code-card">
+                <h3 id="esLabTitle">外部排序机制实验台</h3>
+                <p id="esActionSummary" class="es-action-summary" aria-live="polite"></p>
+                <div class="es-action-focus" aria-label="当前动作与结构联动说明">
+                  <button id="esActionLook" type="button" class="es-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="esActionLookText"></span></button>
+                  <button id="esActionDecision" type="button" class="es-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="esActionDecisionText"></span></button>
+                  <button id="esActionResult" type="button" class="es-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="esActionResultText"></span></button>
+                </div>
+                <p class="es-action-hint">图中始终保留外存、内存处理区与输出端。点击三段讲解会反向强调同一记录、缓冲区、比较路径或归并结点。</p>
+                <h4 class="es-code-title">同步机制主线</h4>
+                <ol id="esPseudocode" class="es-pseudocode"></ol>
+                <p id="esInputRule" class="es-precondition"><b>输入约定：</b><span id="esInputRuleText">归并段长度均为正整数；基础 k 路模型使用 k 个输入缓冲区和 1 个输出缓冲区。</span></p>
+              </aside>
+            </div>
+
+            <section class="es-knowledge" aria-labelledby="esKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="esKnowledgeTitle">外部排序怎样围绕“减少外存 I/O”组织四套机制？</h3><p>先沿“生成初始归并段 → 多趟归并”的总主线定位，再分别观察败者树、置换选择和最佳归并树各自优化哪一项。</p></header>
+              <div class="es-knowledge-grid">
+                <article><h4>两阶段总流程与 I/O 口径</h4><p>第一阶段把外存文件分批读入内存，用内部排序生成初始归并段并写回外存；第二阶段反复进行 k 路归并，直到只剩一个有序文件。若初始有 r 段，基本模型的归并趟数为 s=⌈log<sub>k</sub>r⌉；文件有 N 个磁盘块时，归并阶段约读写 2Ns 块，若连初始段生成也计入，再加 2N。</p></article>
+                <article><h4>k 路归并与败者树</h4><p>基础模型至少需要 k 个输入缓冲区和 1 个输出缓冲区。败者树让各路当前记录逐级比较，内部结点保存败者，额外冠军位保存当前最小记录所属路；冠军输出后只补这一条路，并沿原叶到根更新，单次选择为 O(log k)。它降低的是内存比较，不直接减少归并趟数或磁盘 I/O。</p></article>
+                <article><h4>置换选择减少初始段数 r</h4><p>工作区中总是输出不小于本段 lastOutput 的最小可选记录，再补入一个新记录；新值若小于 lastOutput，就冻结到下一段。只有工作区没有可选记录时才封闭当前段并统一解冻。随机输入的平均段长常约 2W，但不是固定长度、下界或上界；最终剩余段还可能短于 W。</p></article>
+                <article><h4>最佳归并树减少不等长段的重复读写</h4><p>把初始归并段长度作为叶权，按 k 叉 Huffman 思路每次合并权值最小的 k 棵子树。WPL 等于各真实段长度乘归并层数之和，也等于各次内部合并权值之和；它对应读取量，若每次既读又写，总 I/O 通常是 2WPL。</p></article>
+                <article><h4>为什么要补零长度虚段</h4><p>严格 k 叉树的叶数要满足 (n₀−1) mod (k−1)=0。应先补 d=((k−1)−((n₀−1) mod (k−1))) mod (k−1) 个零长度虚段，再执行最小权合并。虚段只占结构位置，不承载真实记录，也不产生真实 I/O。</p></article>
+                <article><h4>四条优化轴不能互相替代</h4><p>置换选择通过生成更长的初始段来减小 r；增大 k 可减少趟数，但会增加缓冲需求且不保证总时间单调下降；最佳归并树优化不等长段的合并次序；败者树降低每次选择冠军的比较次数。判断题中要先说明“它优化的究竟是段数、树高、WPL 还是内部比较”。</p></article>
+              </div>
+              <aside class="es-reading-guide"><b>阅读主线：</b>先确认记录当前位于外存段、输入缓冲、选择结构、输出缓冲还是目标段 → 再判断本步比较或冻结的条件 → 跟随记录或归并段的真实移动 → 最后用段内有序、记录守恒、冠军最小或 WPL 等不变量核对结果。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="graphTraversalAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmGraphTraversalTab" hidden>
+          <section class="gt-lab" aria-labelledby="gtLabTitle">
+            <div class="gt-lab-controls">
+              <label><span>遍历方式</span><select id="gtMode" aria-describedby="gtInputRule">
+                <option value="dfs">深度优先搜索 DFS</option>
+                <option value="bfs">广度优先搜索 BFS</option>
+              </select></label>
+              <label><span>关键情形</span><select id="gtPreset"></select></label>
+              <label><span>简单无向图</span><input id="gtEdges" type="text" aria-describedby="gtInputRule" placeholder="例如：A-B, A-C, B-D；孤立顶点直接写 G"></label>
+              <label><span>指定起点</span><input id="gtStart" type="text" maxlength="8" value="A"></label>
+              <button id="gtBuild" type="button" class="primary">生成遍历过程</button>
+              <p id="gtInputError" class="gt-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="gt-lab-workspace">
+              <section class="gt-visual-card">
+                <header class="gt-step-head">
+                  <div><span id="gtStepBadge">1 / 1</span><h3 id="gtStepPhase">建立完整图与辅助结构</h3></div>
+                  <p id="gtStepFormula" class="gt-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="gt-lab-actions algorithm-player" aria-label="图遍历步骤控制">
+                  <button id="gtPrevious" type="button">← 上一步</button>
+                  <button id="gtPlay" type="button" class="primary">自动播放</button>
+                  <button id="gtNext" type="button">下一步 →</button>
+                  <button id="gtReset" type="button">回到起点</button>
+                </div>
+                <svg id="gtDiagram" class="gt-tree" role="img" aria-label="DFS 与 BFS 的完整图、搜索森林、递归栈或队列"></svg>
+                <div id="gtInvariantStrip" class="gt-invariant-strip" aria-label="当前图遍历不变量"></div>
+              </section>
+
+              <aside class="gt-code-card">
+                <h3 id="gtLabTitle">深度优先搜索（DFS）实验台</h3>
+                <p id="gtActionSummary" class="gt-action-summary" aria-live="polite"></p>
+                <div class="gt-action-focus" aria-label="当前动作与完整图联动说明">
+                  <button id="gtActionLook" type="button" class="gt-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="gtActionLookText"></span></button>
+                  <button id="gtActionDecision" type="button" class="gt-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="gtActionDecisionText"></span></button>
+                  <button id="gtActionResult" type="button" class="gt-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="gtActionResultText"></span></button>
+                </div>
+                <p class="gt-action-hint">图的全部顶点和边始终保留。点击三段讲解会反向定位同一顶点、边及栈帧或队列项；“发生什么”阶段再播放真实深入、返回、入队或出队运动。</p>
+                <h4 class="gt-code-title">同步伪代码</h4>
+                <ol id="gtPseudocode" class="gt-pseudocode"></ol>
+                <p id="gtInputRule" class="gt-precondition"><b>输入约定：</b><span id="gtInputRuleText">简单无向图；邻接点按顶点名称升序检查。</span></p>
+              </aside>
+            </div>
+
+            <section class="gt-knowledge" aria-labelledby="gtKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="gtKnowledgeTitle">DFS 与 BFS 怎样用不同的“待处理边界”遍历同一张图？</h3><p>二者都只在第一次发现顶点时访问一次，真正改变搜索形状的是递归栈与先进先出队列。</p></header>
+              <div class="gt-knowledge-grid">
+                <article><h4>共同目的：从图得到搜索森林</h4><p>从指定起点只能覆盖其所在连通分量。若图不连通，就按固定顶点顺序继续选择未访问顶点作为新根。每次首次发现使用的边构成搜索树，多个分量合起来就是搜索森林；树边数恒为已访问顶点数减分量数。</p></article>
+                <article><h4>DFS：沿一条路径尽量深入</h4><p>递归栈顶表示当前调用。只要当前顶点还有未访问邻接点，就记录树边并递归进入；没有可深入方向时才弹栈回到父顶点。栈中的顶点始终构成搜索树上一条从分量根到当前顶点的简单路径。</p></article>
+                <article><h4>BFS：按发现先后逐层展开</h4><p>分量根先入队；每次取队头并扫描全部邻接点。未访问邻接点立即标记、记录父边和层数后进入队尾。先进先出保证距离较小的层先被展开，因此在无权图中，首次发现路径就是从当前分量根出发的最短边数路径。</p></article>
+                <article><h4>为什么 BFS 必须在入队时标记</h4><p>若等到出队才标记，同一未处理顶点可能被多个前驱重复入队。入队即标记，使每个非根顶点只拥有一个首次发现父结点；DFS 同样在递归进入前标记，避免在含环图中无限往返。</p></article>
+                <article><h4>访问序列不是图的唯一属性</h4><p>同一张图在邻接点次序不同、起点不同或分量根选择不同的情况下，可以得到不同但都合法的 DFS/BFS 序列和搜索树。本实验固定按顶点名称升序检查邻接点，使相同输入能够稳定复现和校验。</p></article>
+                <article><h4>复杂度与存储结构边界</h4><p>采用邻接表时，DFS 与 BFS 都只访问每个顶点一次、检查每条无向边的两个邻接表项，时间为 O(|V|+|E|)，辅助空间为 O(|V|)。若采用邻接矩阵，为每个顶点扫描整行，时间通常写为 O(|V|²)。BFS 的最短路结论只适用于无权图或等权边。</p></article>
+              </div>
+              <aside class="gt-reading-guide"><b>阅读主线：</b>先看完整图和当前分量根 → 再看 DFS 栈顶或 BFS 队头 → 沿橙色当前边判断邻接点是否已访问 → 未访问则加入搜索树并进入栈/队列，已访问则跳过 → 辅助结构清空时检查是否仍有未访问分量。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="mstAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmMstTab" hidden>
+          <section class="mst-lab" aria-labelledby="mstLabTitle">
+            <div class="mst-lab-controls">
+              <label><span>构造算法</span><select id="mstMode" aria-describedby="mstInputRule">
+                <option value="prim">Prim：扩张顶点集合</option>
+                <option value="kruskal">Kruskal：筛选全局最轻边</option>
+              </select></label>
+              <label><span>关键情形</span><select id="mstPreset"></select></label>
+              <label><span>连通无向带权图</span><input id="mstEdges" type="text" aria-describedby="mstInputRule" placeholder="例如：A-B:4, A-C:2, B-C:1"></label>
+              <label><span>Prim 起点</span><input id="mstStart" type="text" maxlength="8" value="A"></label>
+              <button id="mstBuild" type="button" class="primary">生成构造过程</button>
+              <p id="mstInputError" class="mst-input-error" role="alert" hidden></p>
+            </div>
+
+            <section class="mst-visual-card">
+              <header class="mst-step-head">
+                <div><span id="mstStepBadge">1 / 1</span><h3 id="mstStepPhase">建立完整带权图</h3></div>
+                <p id="mstStepFormula" class="mst-step-formula" aria-live="polite"></p>
+              </header>
+              <p id="mstCurrentExplanation" class="mst-current-explanation" aria-live="polite"></p>
+              <div class="mst-action-focus" aria-label="当前动作与完整图联动说明">
+                <button id="mstActionLook" type="button" class="mst-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="mstActionLookText"></span></button>
+                <button id="mstActionDecision" type="button" class="mst-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="mstActionDecisionText"></span></button>
+                <button id="mstActionResult" type="button" class="mst-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="mstActionResultText"></span></button>
+              </div>
+              <div class="mst-lab-actions algorithm-player" aria-label="最小生成树步骤控制">
+                <button id="mstPrevious" type="button">← 上一步</button>
+                <button id="mstPlay" type="button" class="primary">自动播放</button>
+                <button id="mstNext" type="button">下一步 →</button>
+                <button id="mstReset" type="button">回到起点</button>
+              </div>
+              <div class="mst-diagram-wrap">
+                <svg id="mstDiagram" class="mst-diagram" role="img" aria-label="Prim 与 Kruskal 在同一张完整带权图上构造最小生成树"></svg>
+              </div>
+              <div id="mstInvariantStrip" class="mst-invariant-strip" aria-label="当前最小生成树不变量"></div>
+            </section>
+
+            <div class="mst-support-row">
+              <section class="mst-code-card">
+                <h3 id="mstLabTitle">Prim 最小生成树实验台</h3>
+                <p id="mstActionSummary" class="mst-current-explanation" aria-live="polite"></p>
+                <h4>同步伪代码</h4>
+                <ol id="mstPseudocode" class="mst-pseudocode"></ol>
+              </section>
+              <section class="mst-precondition">
+                <h3>输入与算法边界</h3>
+                <p id="mstInputRule"><b>输入约定：</b><span id="mstInputRuleText">连通、简单、无向带权图。</span></p>
+              </section>
+            </div>
+
+            <section class="mst-knowledge" aria-labelledby="mstKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="mstKnowledgeTitle">两种贪心算法怎样从不同方向得到同样最小的生成树权值？</h3><p>左侧完整图始终保留；Prim 重点阅读横切边与候选表，Kruskal 重点阅读有序边表与连通分量。每接纳一条边，都能在原图中看到它解决了什么连接问题。</p></header>
+              <div class="mst-knowledge-grid">
+                <article><h4>目标与前提</h4><p>生成树必须覆盖图中全部顶点、保持连通且不含环，因此恰有 |V|−1 条边。最小生成树在所有生成树中总权值最小。这里要求输入为连通、简单、无向带权图；权值可以为零或负数。</p></article>
+                <article><h4>Prim：维护一个不断扩张的集合 U</h4><p>从一个起点出发，把已进入树的顶点放入 U。每轮只比较连接 U 与 V−U 的横切边，接纳其中权值最小者，并把边外侧的新顶点加入 U。候选表记录每个树外顶点连接 U 的当前最小代价及其前驱。</p></article>
+                <article><h4>Prim 为什么安全</h4><p>任意把顶点分成两侧的横切中，最轻横切边一定可以属于某棵最小生成树。Prim 每一步正是针对当前切分 U｜V−U 使用这一性质；已经在 U 内部的边不再扩张树，应被跳过。</p></article>
+                <article><h4>Kruskal：让连通分量逐步合并</h4><p>先把全部边按权值非降序排列，再依次检查。若一条边连接两个不同连通分量，就接纳并合并分量；若两端已在同一分量，接纳它会形成环，因此拒绝。并查集负责快速完成 Find 与 Union。</p></article>
+                <article><h4>同权边与不唯一性</h4><p>多个同权候选同时满足安全条件时，选择次序可能不同，所以最小生成树的具体边集不一定唯一；但所有最小生成树的总权值相同。Prim 的起点也可能改变构造过程，却不会改变最优总权值。</p></article>
+                <article><h4>复杂度与使用边界</h4><p>Prim 用邻接矩阵实现通常为 O(|V|²)，用邻接表配合优先队列可达 O(|E|log|V|)。Kruskal 的主要成本是边排序，为 O(|E|log|E|)，并查集操作近似线性。非连通图只能得到最小生成森林，本实验台会明确拒绝把它称为最小生成树。</p></article>
+              </div>
+              <aside class="mst-reading-guide"><b>阅读主线：</b>先看完整带权图 → 再看 Prim 的 U｜V−U 或 Kruskal 的连通分量 → 对照橙色当前边与右侧候选 → 根据“最轻横切边”或“是否成环”作判断 → 接纳后检查树边数、分量数和累计权值是否同步变化。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="shortestPathAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmShortestPathTab" hidden>
+          <section class="sp-lab" aria-labelledby="spLabTitle">
+            <div class="sp-lab-controls">
+              <label><span>最短路算法</span><select id="spMode" aria-describedby="spInputRule">
+                <option value="dijkstra">Dijkstra：单源最短路</option>
+                <option value="floyd">Floyd：各顶点对最短路</option>
+              </select></label>
+              <label><span>关键情形</span><select id="spPreset"></select></label>
+              <label><span>有向带权图</span><input id="spEdges" type="text" aria-describedby="spInputRule" placeholder="例如：A&gt;B:4, A&gt;C:2, C&gt;B:1"></label>
+              <label><span>Dijkstra 源点</span><input id="spStart" type="text" maxlength="3" value="A"></label>
+              <button id="spBuild" type="button" class="primary">生成最短路过程</button>
+              <p id="spInputError" class="sp-input-error" role="alert" hidden></p>
+            </div>
+
+            <section class="sp-visual-card">
+              <header class="sp-step-head">
+                <div><span id="spStepBadge">1 / 1</span><h3 id="spStepPhase">建立完整有向带权图</h3></div>
+                <p id="spStepFormula" class="sp-step-formula" aria-live="polite"></p>
+              </header>
+              <p id="spCurrentExplanation" class="sp-current-explanation" aria-live="polite"></p>
+              <div class="sp-action-focus" aria-label="当前动作与完整图、距离表或矩阵联动说明">
+                <button id="spActionLook" type="button" class="sp-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="spActionLookText"></span></button>
+                <button id="spActionDecision" type="button" class="sp-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="spActionDecisionText"></span></button>
+                <button id="spActionResult" type="button" class="sp-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="spActionResultText"></span></button>
+              </div>
+              <div class="sp-lab-actions algorithm-player" aria-label="最短路步骤控制">
+                <button id="spPrevious" type="button">← 上一步</button>
+                <button id="spPlay" type="button" class="primary">自动播放</button>
+                <button id="spNext" type="button">下一步 →</button>
+                <button id="spReset" type="button">回到起点</button>
+              </div>
+              <div class="sp-diagram-wrap">
+                <svg id="spDiagram" class="sp-diagram" role="img" aria-label="Dijkstra 与 Floyd 在同一张完整有向带权图上的最短路推演"></svg>
+              </div>
+              <div id="spInvariantStrip" class="sp-invariant-strip" aria-label="当前最短路算法不变量"></div>
+            </section>
+
+            <div class="sp-support-row">
+              <section class="sp-code-card">
+                <h3 id="spLabTitle">Dijkstra 单源最短路实验台</h3>
+                <p id="spActionSummary" class="sp-current-explanation" aria-live="polite"></p>
+                <h4>同步伪代码</h4>
+                <ol id="spPseudocode" class="sp-pseudocode"></ol>
+              </section>
+              <section class="sp-precondition">
+                <h3>输入与算法边界</h3>
+                <p id="spInputRule"><b>输入约定：</b><span id="spInputRuleText">Dijkstra 只接受非负边权；Floyd 可接受负边，但拒绝负权回路。</span></p>
+              </section>
+            </div>
+
+            <section class="sp-knowledge" aria-labelledby="spKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="spKnowledgeTitle">松弛与“允许中间顶点”怎样把局部比较变成最短路？</h3><p>完整图始终保留。Dijkstra 把右侧距离上界逐个转成最终值；Floyd 则让距离矩阵按中间顶点轮次逐步收紧。阅读时同时对照当前边、公式和被修改的表项。</p></header>
+              <div class="sp-knowledge-grid">
+                <article><h4>目标不同：单源与多源</h4><p>Dijkstra 固定一个源点，求它到所有顶点的最短距离，并通过前驱关系还原路径。Floyd 同时求任意有序顶点对之间的最短距离；它的状态是一张完整距离矩阵，而不是某个源点的一列距离。</p></article>
+                <article><h4>Dijkstra：每轮确定一个最近顶点</h4><p>未确定顶点的距离值只是当前已知路径的上界。每轮从中选取距离最小者 u 加入已确定集合 S；当所有边权非负时，任何绕到其他未确定顶点再回到 u 的路径都不会更短，所以 dist[u] 从此成为最终值。</p></article>
+                <article><h4>松弛：尝试把路径接长一条边</h4><p>从已确定顶点 u 检查出边 u→v，比较原上界 dist[v] 与新候选 dist[u]+w(u,v)。候选更小时更新距离和前驱；否则保持原值。前驱不是附带装饰，它记录了当前最优路径的最后一条边，可由终点向源点反向还原路径。</p></article>
+                <article><h4>为什么 Dijkstra 不能有负边</h4><p>“选出的最小临时距离已经最终”依赖后续接入的边不会让路径变短。负边会破坏这一安全性：一个已经跳过的远处顶点可能经负边产生更短的回路路径，因此实验台会在建图阶段拒绝 Dijkstra 的负权输入。</p></article>
+                <article><h4>Floyd：按允许的中间顶点递推</h4><p>第 k 轮只回答一个问题：i→j 的现有最短路，是否比“i→k 的旧最短路 + k→j 的旧最短路”更长。递推式为 D<sup>(k)</sup>[i,j]=min(D<sup>(k−1)</sup>[i,j], D<sup>(k−1)</sup>[i,k]+D<sup>(k−1)</sup>[k,j])。一轮结束后，路径内部只允许使用前 k 个顶点。</p></article>
+                <article><h4>负边、负环与矩阵对角线</h4><p>Floyd 可以处理负边，因为它不会提前把某个单源距离宣布为最终值；但若存在可达负权回路，最短距离可以无限减小，问题本身没有有限解。完成递推后若某个 D[i,i]&lt;0，就说明存在负权回路。</p></article>
+                <article><h4>复杂度、适用场景与还原路径</h4><p>朴素 Dijkstra 用数组选最小值时为 O(|V|²)，配合邻接表和优先队列常写为 O((|V|+|E|)log|V|)；它适合非负边的单源问题。Floyd 固定三重循环，时间 O(|V|³)、空间 O(|V|²)，适合顶点较少或需要全部顶点对结果的场景。next 矩阵保存下一跳，可从起点逐步走到终点还原路径。</p></article>
+              </div>
+              <aside class="sp-reading-guide"><b>阅读主线：</b>Dijkstra 先看未确定顶点中最小的距离上界 → 把它加入 S → 沿当前出边计算候选值 → 更新距离与前驱；Floyd 先固定中间顶点 k → 同时定位 D[i,j]、D[i,k]、D[k,j] → 比较直达与经 k 两种方案 → 只在候选更短时改写矩阵和下一跳。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="dagAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmDagTab" hidden>
+          <section class="dag-lab" aria-labelledby="dagLabTitle">
+            <div class="dag-lab-controls">
+              <label><span>DAG / AOE 算法</span><select id="dagMode" aria-describedby="dagInputRule">
+                <option value="topological">拓扑排序：入度与零入度队列</option>
+                <option value="critical-path">关键路径：ve、vl 与活动余量</option>
+              </select></label>
+              <label><span>关键情形</span><select id="dagPreset"></select></label>
+              <label><span>活动网络</span><input id="dagEdges" type="text" aria-describedby="dagInputRule" placeholder="例如：A&gt;B:3, A&gt;C:2, B&gt;D:4"></label>
+              <button id="dagBuild" type="button" class="primary">生成分析过程</button>
+              <p id="dagInputError" class="dag-input-error" role="alert" hidden></p>
+            </div>
+
+            <section class="dag-visual-card">
+              <header class="dag-step-head">
+                <div><span id="dagStepBadge">1 / 1</span><h3 id="dagStepPhase">建立完整活动网络</h3></div>
+                <p id="dagStepFormula" class="dag-step-formula" aria-live="polite"></p>
+              </header>
+              <p id="dagCurrentExplanation" class="dag-current-explanation" aria-live="polite"></p>
+              <div class="dag-action-focus" aria-label="当前动作与完整图、队列、拓扑序和事件时刻联动说明">
+                <button id="dagActionLook" type="button" class="dag-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="dagActionLookText"></span></button>
+                <button id="dagActionDecision" type="button" class="dag-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="dagActionDecisionText"></span></button>
+                <button id="dagActionResult" type="button" class="dag-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="dagActionResultText"></span></button>
+              </div>
+              <div class="dag-lab-actions algorithm-player" aria-label="拓扑排序与关键路径步骤控制">
+                <button id="dagPrevious" type="button">← 上一步</button>
+                <button id="dagPlay" type="button" class="primary">自动播放</button>
+                <button id="dagNext" type="button">下一步 →</button>
+                <button id="dagReset" type="button">回到起点</button>
+              </div>
+              <div class="dag-diagram-wrap">
+                <svg id="dagDiagram" class="dag-diagram" role="img" aria-label="拓扑排序与关键路径在同一张完整 AOV 或 AOE 网络上的动态推演"></svg>
+              </div>
+              <div id="dagInvariantStrip" class="dag-invariant-strip" aria-label="当前拓扑排序或关键路径不变量"></div>
+            </section>
+
+            <div class="dag-support-row">
+              <section class="dag-code-card">
+                <h3 id="dagLabTitle">拓扑排序实验台</h3>
+                <p id="dagActionSummary" class="dag-current-explanation" aria-live="polite"></p>
+                <h4>同步伪代码</h4>
+                <ol id="dagPseudocode" class="dag-pseudocode"></ol>
+              </section>
+              <section class="dag-precondition">
+                <h3>输入与算法边界</h3>
+                <p id="dagInputRule"><b>输入约定：</b><span id="dagInputRuleText">边写成 A&gt;B:3；拓扑排序允许用输出数检测环，关键路径要求唯一源点、唯一汇点的 AOE 网。</span></p>
+              </section>
+            </div>
+
+            <section class="dag-knowledge" aria-labelledby="dagKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="dagKnowledgeTitle">从“前驱已经完成”到“哪些活动决定总工期”</h3><p>左侧网络始终完整保留；拓扑排序只把已处理边弱化，并用入度、队列和输出序列解释依赖消除。关键路径在同一拓扑骨架上先正向求 ve，再逆向求 vl，最后逐活动判断余量。</p></header>
+              <div class="dag-knowledge-grid">
+                <article><h4>AOV 与拓扑排序的目标</h4><p>AOV 网用顶点表示活动或任务，边 u→v 表示 u 必须先于 v。拓扑序要求每条边的起点都出现在终点之前。它解决的是依赖先后次序，不比较活动持续时间；同一 DAG 可能有多个合法拓扑序。</p></article>
+                <article><h4>零入度队列与核心不变量</h4><p>当前入度只统计尚未由已输出顶点消除的前驱边。队列中的顶点剩余入度都为 0，因此可以安全接到现有拓扑序末尾。输出一个顶点后处理全部出边，终点入度减到 0 时才加入候选队列。</p></article>
+                <article><h4>怎样用拓扑排序判环</h4><p>若零入度队列为空而输出顶点数仍小于 |V|，剩余依赖中每个顶点都有前驱，说明存在有向环。反之，能够输出全部顶点当且仅当图是 DAG。若每一步零入度候选始终只有一个，本次 Kahn 过程得到的拓扑序唯一。</p></article>
+                <article><h4>AOE 网、事件和活动</h4><p>AOE 网用顶点表示事件、边表示具有持续时间的活动。源点表示工程开始，汇点表示工程完成。关键路径分析要求网络无环；多源或多汇时可增加持续时间为 0 的虚拟活动统一，但本实验要求输入已具有唯一源点和唯一汇点。</p></article>
+                <article><h4>正向求 ve，逆向求 vl</h4><p>按拓扑序正向计算事件最早时刻：ve[v]=max(ve[u]+w(u,v))，因为所有前置活动完成后事件才能发生。工期等于汇点 ve。再把各事件 vl 初始化为工期，按逆拓扑序计算 vl[u]=min(vl[v]−w(u,v))，避免任何后续活动被推迟。</p></article>
+                <article><h4>活动余量与关键活动</h4><p>对活动 u→v，最早开始时间 e=ve[u]，最迟开始时间 l=vl[v]−w(u,v)，时间余量为 l−e。余量为 0 的活动是关键活动，它们组成至少一条从源点到汇点的关键路径；关键路径长度等于项目工期。</p></article>
+                <article><h4>复杂度与常见误区</h4><p>用邻接表维护入度和出边时，拓扑排序以及 ve、vl 两遍计算均为 O(|V|+|E|)，辅助空间为 O(|V|)。关键路径可能不唯一；缩短某一条关键活动也不一定缩短工期，因为还可能存在另一条等长关键路径，或原非关键路径转化为新的关键路径。</p></article>
+              </div>
+              <aside class="dag-reading-guide"><b>阅读主线：</b>拓扑排序先看零入度队列 → 把队头移入拓扑序 → 沿其出边递减终点入度 → 新的零入度顶点入队；关键路径在此基础上正向取最大值得到 ve → 用汇点 ve 确定工期 → 逆拓扑序取最小值得到 vl → 对每条活动计算 l−e，余量为 0 才标记为关键活动。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="searchTreeAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmSearchTreeTab" hidden>
+          <section class="search-tree-lab" aria-labelledby="searchTreeLabTitle">
+            <div class="search-tree-lab-controls">
+              <label><span>搜索树模式</span><select id="searchTreeMode" aria-describedby="searchTreeInputRule">
+                <option value="bst">二叉搜索树 BST</option>
+                <option value="avl">平衡二叉树 AVL</option>
+              </select></label>
+              <label><span>关键情形</span><select id="searchTreePreset"></select></label>
+              <label><span>基本操作</span><select id="searchTreeOperation">
+                <option value="search">查找</option>
+                <option value="insert">插入</option>
+                <option value="delete">删除</option>
+              </select></label>
+              <label><span>初始关键字</span><input id="searchTreeValues" type="text" aria-describedby="searchTreeInputRule" placeholder="例如：50, 30, 70, 20, 40"></label>
+              <label><span>目标</span><input id="searchTreeTarget" type="number" min="-999" max="999" aria-describedby="searchTreeInputRule"></label>
+              <button id="searchTreeBuild" type="button" class="primary">生成操作过程</button>
+              <p id="searchTreeInputError" class="search-tree-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="search-tree-lab-workspace">
+              <section class="search-tree-visual-card">
+                <header class="search-tree-step-head">
+                  <div><span id="searchTreeStepBadge">1 / 1</span><h3 id="searchTreeStepPhase">建立搜索树</h3></div>
+                  <p id="searchTreeStepFormula" class="search-tree-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="search-tree-lab-actions algorithm-player" aria-label="二叉搜索树与 AVL 树步骤控制">
+                  <button id="searchTreePrevious" type="button">← 上一步</button>
+                  <button id="searchTreePlay" type="button" class="primary">自动播放</button>
+                  <button id="searchTreeNext" type="button">下一步 →</button>
+                  <button id="searchTreeReset" type="button">回到起点</button>
+                </div>
+                <div class="search-tree-diagram-wrap">
+                  <svg id="searchTreeDiagram" class="search-tree-diagram" role="img" aria-label="BST 与 AVL 基本操作在完整搜索树上的动态推演"></svg>
+                </div>
+                <div class="search-tree-diagram-note"><span>完整树始终保留</span><span>高亮只表示当前动作</span><span id="searchTreeMetaLegend">BST：结点值为主</span></div>
+                <div id="searchTreeInvariantStrip" class="search-tree-invariant-strip" aria-label="当前搜索树不变量"></div>
+              </section>
+
+              <aside class="search-tree-code-card">
+                <p class="eyebrow">当前动作解释</p>
+                <h3 id="searchTreeLabTitle">二叉搜索树基本操作实验台</h3>
+                <p id="searchTreeCurrentExplanation" class="search-tree-current-explanation" aria-live="polite"></p>
+                <div class="search-tree-action-focus" aria-label="当前动作与完整搜索树、关键字、高度和平衡因子联动说明">
+                  <button id="searchTreeActionLook" type="button" class="search-tree-action-item is-look" aria-pressed="false"><small>① 看哪里</small><span id="searchTreeActionLookText"></span></button>
+                  <button id="searchTreeActionDecision" type="button" class="search-tree-action-item is-decision" aria-pressed="false"><small>② 判断什么</small><span id="searchTreeActionDecisionText"></span></button>
+                  <button id="searchTreeActionResult" type="button" class="search-tree-action-item is-result" aria-pressed="false"><small>③ 发生什么</small><span id="searchTreeActionResultText"></span></button>
+                </div>
+                <p id="searchTreeActionSummary" class="search-tree-action-summary" aria-live="polite"></p>
+                <h4 class="search-tree-code-title">同步伪代码</h4>
+                <ol id="searchTreePseudocode" class="search-tree-pseudocode"></ol>
+                <p id="searchTreeInputRule" class="search-tree-precondition"><b>输入约定：</b>关键字为 −999～999 的互异整数，初始树最多 15 个结点。BST 与 AVL 分别按自身规则逐项建树；AVL 模式下每次操作结束必须重新满足 |BF|≤1。</p>
+              </aside>
+            </div>
+
+            <section class="search-tree-knowledge" aria-labelledby="searchTreeKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="searchTreeKnowledgeTitle">从有序路径到高度平衡：BST 与 AVL 为什么相关但不相同</h3><p>两个模式共享同一棵有序二叉树和基本操作语义，便于直接观察 AVL 在普通 BST 结果上增加了什么；切换模式会重建独立步骤、伪代码和不变量，不混用播放状态。</p></header>
+              <div class="search-tree-knowledge-grid">
+                <article><h4>BST 的目的与核心有序性</h4><p>二叉搜索树把动态集合组织成“左子树关键字更小、右子树关键字更大”的层次结构。查找、插入和删除都沿比较路径进行；中序遍历必然得到严格递增序列，这是判断结构是否正确的核心不变量。</p></article>
+                <article><h4>查找和插入为何只走一条路径</h4><p>在结点 x 处，目标小于 x 时右子树全部不可能命中，目标大于 x 时左子树全部可排除。因此每次比较都缩小到一个孩子方向。插入失败所到达的空指针，也是新关键字保持全局有序的唯一接入位置。</p></article>
+                <article><h4>删除的三种结构情况</h4><p>叶结点可直接断开；只有一个孩子时由孩子顶替；有两个孩子时选右子树最小的中序后继（或对称地选左子树最大前驱）替代。双孩子删除的关键不是“复制一个值”，而是保持左右两侧的关键字范围仍然正确。</p></article>
+                <article><h4>普通 BST 的性能边界</h4><p>查找、插入和删除都与树高 h 成正比，为 O(h)。树较均衡时 h≈log n；若输入近似有序，BST 可能退化为单链，h=n，最坏时间变为 O(n)。BST 本身不保证平衡。</p></article>
+                <article><h4>AVL 增加的平衡不变量</h4><p>AVL 首先仍是 BST，同时要求每个结点 BF=左子树高度−右子树高度只能为 −1、0、1。插入或删除先按 BST 规则修改，再沿受影响祖先更新高度；发现 |BF|&gt;1 时才旋转。</p></article>
+                <article><h4>LL、RR、LR、RL 怎样决定旋转</h4><p>失衡结点偏左且较高左孩子也偏左是 LL，右旋一次；偏右且较高右孩子也偏右是 RR，左旋一次。LR 先对左孩子左旋再对失衡结点右旋；RL 对称执行。判断依据是结构形状，不是死记插入值大小。</p></article>
+                <article><h4>旋转为什么不会破坏有序性</h4><p>旋转只重新安排失衡结点、支点和夹在二者之间的子树。中间子树的所有关键字仍处于两者之间，因此旋转前后的中序序列完全相同；改变的是高度和父子关系，不是关键字次序。</p></article>
+                <article><h4>复杂度、终止与易错点</h4><p>AVL 高度始终为 O(log n)，因此三种基本操作最坏均为 O(log n)，递归或祖先路径需要 O(log n) 辅助空间。插入通常在首个失衡祖先调整后即可恢复；删除可能让更高祖先继续失衡，需要一路检查到根。平衡因子是左右子树高度差，不是孩子关键字之差。</p></article>
+              </div>
+              <aside class="search-tree-reading-guide"><b>阅读主线：</b>BST 先沿比较结果走左或右 → 在命中结点或空位置执行操作 → 用中序有序性验证结果；AVL 先完成相同 BST 修改 → 自底向上更新高度与 BF → 根据失衡形状选择单旋或双旋 → 旋转后同时复核中序序列与 |BF|≤1。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="treeTraversalAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmTreeTraversalTab" hidden>
+          <section class="tree-study-lab" aria-labelledby="treeTraversalTitle">
+            <div class="tree-study-controls">
+              <label><span>遍历方式</span><select id="treeTraversalMode">
+                <option value="preorder">先序：根 → 左 → 右</option>
+                <option value="inorder">中序：左 → 根 → 右</option>
+                <option value="postorder">后序：左 → 右 → 根</option>
+                <option value="levelorder">层序：按层从左到右</option>
+              </select></label>
+              <button id="treeTraversalBuild" type="button" class="primary">生成遍历过程</button>
+              <p id="treeTraversalError" class="tree-study-error" role="alert" hidden></p>
+            </div>
+            <div class="tree-study-workspace">
+              <section class="tree-study-visual-card tree-traversal-visual-card">
+                <header class="tree-study-step-head">
+                  <div><span id="treeTraversalStepBadge" class="tree-study-step-badge">1 / 1</span><h3 id="treeTraversalStepPhase">准备遍历</h3></div>
+                  <p id="treeTraversalStepFormula" class="tree-study-formula" aria-live="polite"></p>
+                </header>
+                <div class="tree-study-player tree-traversal-player algorithm-player" aria-label="二叉树遍历步骤控制">
+                  <button id="treeTraversalPrevious" type="button">← 上一步</button><button id="treeTraversalPlay" type="button" class="primary">自动播放</button><button id="treeTraversalNext" type="button">下一步 →</button><button id="treeTraversalReset" type="button">回到起点</button>
+                </div>
+                <div class="tree-study-diagram-wrap"><svg id="treeTraversalDiagram" class="tree-study-diagram" role="img" aria-label="完整二叉树上的先序、中序、后序与层序遍历"></svg></div>
+                <div id="treeTraversalBuffers" class="tree-study-buffers">
+                  <section class="tree-study-buffer"><h4 id="treeTraversalWorkTitle">辅助栈</h4><div id="treeTraversalWorklist" class="tree-study-chip-row" aria-label="当前辅助栈或队列"></div></section>
+                  <section class="tree-study-buffer"><h4>已经确定的访问序列</h4><div id="treeTraversalOutput" class="tree-study-chip-row" aria-label="当前输出序列"></div></section>
+                  <p id="treeTraversalBufferNote" class="tree-study-buffer-note"></p>
+                </div>
+                <div id="treeTraversalInvariant" class="tree-study-invariant"></div>
+              </section>
+              <aside class="tree-study-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="treeTraversalTitle">二叉树遍历实验台</h3><p id="treeTraversalExplanation" class="tree-study-explanation" aria-live="polite"></p>
+                <div class="tree-study-actions" aria-label="遍历动作与树、辅助结构和输出序列联动说明">
+                  <button id="treeTraversalActionLook" type="button" class="tree-study-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="treeTraversalActionLookText"></span></button>
+                  <button id="treeTraversalActionDecision" type="button" class="tree-study-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="treeTraversalActionDecisionText"></span></button>
+                  <button id="treeTraversalActionResult" type="button" class="tree-study-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="treeTraversalActionResultText"></span></button>
+                </div>
+                <p id="treeTraversalActionSummary" class="tree-study-action-summary"></p><h4 class="tree-study-code-title">同步伪代码</h4><ol id="treeTraversalPseudocode" class="tree-study-pseudocode"></ol>
+                <p class="tree-study-precondition"><b>结构约定：</b>四种模式使用同一棵完整二叉树。切换模式只改变任务组织和访问时机，不改变父子关系，便于直接比较“根何时输出”。</p>
+              </aside>
+            </div>
+            <section class="tree-study-knowledge" aria-labelledby="treeTraversalKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="treeTraversalKnowledgeTitle">遍历不是四条口诀，而是“根的访问时机 + 待办结构”</h3><p>树、辅助栈或队列、输出序列同时保留；沿同一步右侧说明依次阅读，就能追踪当前结点为什么现在访问或暂缓。</p></header>
+              <div class="tree-study-knowledge-grid">
+                <article><h4>遍历的目的</h4><p>遍历要求每个结点恰好访问一次，并把层次结构转化为线性访问序列。先、中、后序决定根与左右子树的相对次序；层序则按深度推进。</p></article>
+                <article><h4>三种深度优先遍历的共同骨架</h4><p>三者都先沿树边深入，并借助递归调用栈或显式栈保存尚未完成的任务。区别只在根的输出时机：下潜前、左子树完成后，或左右子树都完成后。</p></article>
+                <article><h4>为什么栈中常要先压右孩子</h4><p>栈后进先出。希望左子树先处理时，必须先压右孩子再压左孩子，使左孩子位于栈顶。压栈顺序与实际访问顺序相反，是常见易错点。</p></article>
+                <article><h4>后序为何需要回访标记</h4><p>结点第一次到达时不能输出，因为左右子树尚未完成；把它作为“回访任务”重新压栈，第二次出栈才访问，显式表达“左、右、根”。</p></article>
+                <article><h4>层序为何使用队列</h4><p>父结点出队时把左右孩子接到队尾，先发现的结点先访问，因此同一层从左到右、较浅层先于较深层。若误用栈，顺序会转为深度优先。</p></article>
+                <article><h4>复杂度与边界</h4><p>四种遍历都访问 n 个结点并检查每条树边，时间复杂度 O(n)。辅助空间最坏 O(n)：深度优先取决于树高或显式栈，层序取决于最大层宽。</p></article>
+              </div>
+              <aside class="tree-study-reading-guide"><b>阅读主线：</b>先看当前结点 → 再看栈顶或队首为何是它 → 判断根应现在输出还是暂缓 → 观察待办结构怎样变化 → 核对输出序列只追加已经确定的结点。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="treeRebuildAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmTreeRebuildTab" hidden>
+          <section class="tree-study-lab" aria-labelledby="treeRebuildTitle">
+            <div class="tree-study-controls">
+              <label><span>重建模式</span><select id="treeRebuildMode">
+                <option value="pre-in">先序 + 中序</option><option value="post-in">后序 + 中序</option><option value="level-in">层序 + 中序</option>
+                <option value="pre-post-ambiguous">先序 + 后序：歧义演示</option><option value="pre-post-full">先序 + 后序：满二叉树</option>
+                <option value="pre-null">带空标记的先序</option><option value="post-null">带空标记的后序</option>
+              </select></label>
+              <label class="tree-study-wide"><span id="treeRebuildFirstLabel">先序序列</span><input id="treeRebuildPreorderInput" type="text" value="A B D G C E H F" aria-describedby="treeRebuildInputRule"></label>
+              <label id="treeRebuildSecondField" class="tree-study-wide"><span id="treeRebuildSecondLabel">中序序列</span><input id="treeRebuildInorderInput" type="text" value="D G B A E H C F" aria-describedby="treeRebuildInputRule"></label>
+              <button id="treeRebuildBuild" type="button" class="primary">开始重建</button><p id="treeRebuildError" class="tree-study-error" role="alert" hidden></p>
+            </div>
+            <div class="tree-study-workspace">
+              <section class="tree-study-visual-card tree-rebuild-visual-card">
+                <header class="tree-study-step-head"><div><span id="treeRebuildStepBadge" class="tree-study-step-badge">1 / 1</span><h3 id="treeRebuildStepPhase">确定根</h3></div><p id="treeRebuildStepFormula" class="tree-study-formula" aria-live="polite"></p></header>
+                <div class="tree-study-player tree-rebuild-player algorithm-player" aria-label="由遍历序列重建二叉树步骤控制">
+                  <button id="treeRebuildPrevious" type="button">← 上一步</button><button id="treeRebuildPlay" type="button" class="primary">自动播放</button><button id="treeRebuildNext" type="button">下一步 →</button><button id="treeRebuildReset" type="button">回到起点</button>
+                </div>
+                <div class="tree-study-sequences">
+                  <div class="tree-study-sequence"><b id="treeRebuildSequenceALabel">先序序列</b><div id="treeRebuildPreorder" class="tree-study-chip-row" aria-label="第一遍历序列的当前活动范围"></div></div>
+                  <div id="treeRebuildSequenceBRow" class="tree-study-sequence"><b id="treeRebuildSequenceBLabel">中序序列</b><div id="treeRebuildInorder" class="tree-study-chip-row" aria-label="第二遍历序列的当前活动范围"></div></div>
+                </div>
+                <div class="tree-study-diagram-wrap"><svg id="treeRebuildDiagram" class="tree-study-diagram" role="img" aria-label="由先序和中序逐步重建二叉树"></svg></div>
+                <div id="treeRebuildInvariant" class="tree-study-invariant"></div>
+              </section>
+              <aside class="tree-study-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="treeRebuildTitle">由遍历序列重建二叉树</h3><p id="treeRebuildExplanation" class="tree-study-explanation" aria-live="polite"></p>
+                <div class="tree-study-actions" aria-label="区间划分与树结构联动说明">
+                  <button id="treeRebuildActionLook" type="button" class="tree-study-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="treeRebuildActionLookText"></span></button>
+                  <button id="treeRebuildActionDecision" type="button" class="tree-study-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="treeRebuildActionDecisionText"></span></button>
+                  <button id="treeRebuildActionResult" type="button" class="tree-study-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="treeRebuildActionResultText"></span></button>
+                </div>
+                <p id="treeRebuildActionSummary" class="tree-study-action-summary"></p><h4 class="tree-study-code-title">同步伪代码</h4><ol id="treeRebuildPseudocode" class="tree-study-pseudocode"></ol>
+                <p id="treeRebuildInputRule" class="tree-study-precondition"><b>输入约定：</b>两个序列必须含有 1～15 个完全相同且互异的结点；当前组合可唯一重建普通二叉树。</p>
+              </aside>
+            </div>
+            <section class="tree-study-knowledge" aria-labelledby="treeRebuildKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="treeRebuildKnowledgeTitle">“谁定根、谁分左右、信息是否充分”决定重建方法</h3><p>七种模式共用同一棵树和序列联动语言，但分别保存输入前提、根的来源、区间切法与唯一性结论；新结点进入稳定位置，已确定结构不会在每一步重新排版。</p></header>
+              <div class="tree-study-knowledge-grid">
+                <article><h4>先序＋中序</h4><p>先序活动区间首项确定根；根在中序中的位置切出左右成员。中序左侧规模 k 决定先序中紧随根后的 k 项属于左子树，因此能够唯一递归。</p></article>
+                <article><h4>后序＋中序</h4><p>后序活动区间末项确定根，中序仍负责划分左右成员。左子树规模决定后序前段边界，根之前剩余部分属于右子树；核心与先序模式对称。</p></article>
+                <article><h4>层序＋中序</h4><p>当前层序子序列的首项是根。中序分出左右成员集合后，按原相对顺序过滤层序：属于左集合的形成左子树层序，属于右集合的形成右子树层序。</p></article>
+                <article><h4>先序＋后序为何通常有歧义</h4><p>两者都能确定根及子树访问顺序，却不能说明只有一个孩子时它挂在左边还是右边。实验台会并列展示结构不同但两种遍历完全相同的合法结果。</p></article>
+                <article><h4>满二叉树条件怎样消除歧义</h4><p>若已知每个非叶结点都有两个孩子，出现非叶结点时两段非空子树区间必须分别对应左、右子树，单孩子方向歧义被排除，先序＋后序即可唯一重建。</p></article>
+                <article><h4>空指针标记为何允许单序列重建</h4><p>在先序或后序中把每个空孩子显式记为 #，结构信息就不再丢失。普通标记创建结点，# 关闭一个孩子分支，游标走完整个序列时树恰好闭合。</p></article>
+                <article><h4>递归终止与结构连接</h4><p>活动区间为空时返回空指针；非空时创建根，并把递归得到的左右子树连接到相应端口。每个结点只创建一次，已有父子边保持稳定。</p></article>
+                <article><h4>复杂度与实现条件</h4><p>先序/后序配合中序时，预先建立中序下标映射可达 O(n) 时间、O(n) 空间；层序＋中序若每层反复过滤，直接实现最坏可达 O(n²)。带空标记模式逐个读取记号，为 O(n)。</p></article>
+                <article><h4>唯一性与易错边界</h4><p>以上唯一性默认结点标记互异。存在重复值时，单靠值无法唯一定位中序分割点；需要稳定身份或额外约束。“输入能形成一棵树”与“输入能唯一确定一棵树”也不是同一结论。</p></article>
+              </div>
+              <aside class="tree-study-reading-guide"><b>阅读主线：</b>先确认当前模式的根来自哪里 → 判断第二序列能否区分左右 → 切分或过滤两个活动序列 → 新根连接当前父结点 → 递归处理子树；若信息不足，则比较多个合法结构而不是强行给出唯一答案。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="threadedTreeAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmThreadedTreeTab" hidden>
+          <section class="advanced-tree-lab thread-lab" aria-labelledby="threadModeTitle">
+            <div class="advanced-tree-controls">
+              <label><span>学习模式</span><select id="threadMode"><option value="thread">建立中序线索</option><option value="traverse">利用线索遍历</option></select></label>
+              <button id="threadBuild" type="button" class="primary">生成完整过程</button>
+            </div>
+            <div class="advanced-tree-workspace">
+              <section class="advanced-tree-visual-card thread-visual-card">
+                <header class="advanced-tree-step-head"><div><span id="threadStepBadge" class="advanced-tree-step-badge">1 / 1</span><h3 id="threadStepPhase">准备线索化</h3></div><p id="threadStepFormula" class="advanced-tree-formula" aria-live="polite"></p></header>
+                <div class="advanced-tree-player thread-player algorithm-player" aria-label="线索二叉树步骤控制"><button id="threadPrevious" type="button">← 上一步</button><button id="threadPlay" type="button" class="primary">自动播放</button><button id="threadNext" type="button">下一步 →</button><button id="threadReset" type="button">回到起点</button></div>
+                <div class="advanced-tree-strip"><b>中序次序</b><div id="threadInorder" class="advanced-tree-chip-row" aria-label="二叉树的中序次序"></div></div>
+                <div class="advanced-tree-diagram-wrap"><svg id="threadDiagram" class="advanced-tree-diagram" role="img" aria-label="孩子指针、前驱后继线索以及指针游标的完整二叉树"></svg></div>
+                <div class="advanced-tree-strip"><b>遍历输出</b><div id="threadOutput" class="advanced-tree-chip-row" aria-label="利用线索得到的访问序列"></div></div>
+              </section>
+              <aside class="advanced-tree-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="threadModeTitle">中序线索二叉树</h3><p id="threadExplanation" class="advanced-tree-explanation" aria-live="polite"></p>
+                <div class="advanced-tree-actions" aria-label="线索化动作与树结构联动说明">
+                  <button id="threadActionLook" type="button" class="advanced-tree-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="threadActionLookText"></span></button>
+                  <button id="threadActionDecision" type="button" class="advanced-tree-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="threadActionDecisionText"></span></button>
+                  <button id="threadActionResult" type="button" class="advanced-tree-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="threadActionResultText"></span></button>
+                </div>
+                <p id="threadActionSummary" class="advanced-tree-action-summary"></p><h4 class="advanced-tree-code-title">同步伪代码</h4><ol id="threadPseudocode" class="advanced-tree-pseudocode"></ol>
+                <p class="advanced-tree-precondition"><b>图例：</b>实线始终表示真实孩子指针；紫色虚线表示利用空指针域保存的中序前驱或后继。L0/R0 是孩子，L1/R1 是线索。</p>
+              </aside>
+            </div>
+            <section class="advanced-tree-knowledge" aria-labelledby="threadKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="threadKnowledgeTitle">线索化不是增加新边，而是复用原本为空的指针域</h3><p>完整二叉树、孩子边、前驱后继线索、p 与 pre 两个游标始终同屏；依次阅读右侧三段说明，可以看到“访问结点—填前驱—补前驱后继—推进 pre”的连续关系。</p></header>
+              <div class="advanced-tree-knowledge-grid">
+                <article><h4>目的</h4><p>普通二叉链表存在大量空孩子指针。线索二叉树把其中一部分改存特定遍历次序下的前驱和后继，使遍历可以少用或不用栈。</p></article>
+                <article><h4>标志位的必要性</h4><p>只看指针值无法判断它指向孩子还是线索，因此设置 ltag、rtag。标志为 0 时指向真实孩子，标志为 1 时指向前驱或后继。</p></article>
+                <article><h4>pre 为什么贯穿线索化</h4><p>中序访问到 p 时，pre 恰好是 p 的中序前驱。因此既能给 p 的空左指针填前驱，也能检查 pre 的空右指针并把其后继补成 p。</p></article>
+                <article><h4>找中序首结点</h4><p>从根开始，只要 ltag=0 就沿真实左孩子继续；停止时得到最左结点。若 ltag=1，左指针是线索，不能把它当作孩子继续下潜。</p></article>
+                <article><h4>找中序后继</h4><p>若 rtag=1，右指针直接给出后继；若 rtag=0，则先进入真实右子树，再沿真实左孩子走到最左结点。两种情况必须由标志位区分。</p></article>
+                <article><h4>复杂度与边界</h4><p>建立线索需要一次中序遍历，时间 O(n)；线索遍历同样为 O(n)，每条孩子边和线索只被有限次检查。线索含义依赖遍历次序，中序线索不能直接按先序规则解释。</p></article>
+                <article><h4>常见错误</h4><p>不要覆盖真实孩子；不要先修改 pre 再给它补右线索；遍历时也不能无条件沿 left 或 right。所有读写都必须先判断对应 tag。</p></article>
+              </div>
+              <aside class="advanced-tree-reading-guide"><b>阅读主线：</b>先按中序确定 p 与 pre 的相邻关系 → 只在孩子指针为空时建立线索 → 更新标志位 → 将 pre 推进到 p；遍历时先找最左结点，再依据 rtag 选择“线索直达”或“进入右子树找最左”。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="huffmanAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmHuffmanTab" hidden>
+          <section class="advanced-tree-lab huff-lab" aria-labelledby="huffTitle">
+            <div class="advanced-tree-controls">
+              <label><span>关键情形</span><select id="huffPreset"></select></label>
+              <label class="advanced-tree-wide"><span>字符与权值</span><input id="huffInput" type="text" aria-describedby="huffInputRule" placeholder="例如 A:5, B:9, C:12"></label>
+              <button id="huffBuild" type="button" class="primary">生成构造与编码过程</button><p id="huffError" class="advanced-tree-error" role="alert" hidden></p>
+            </div>
+            <div class="advanced-tree-workspace">
+              <section class="advanced-tree-visual-card huff-visual-card">
+                <header class="advanced-tree-step-head"><div><span id="huffStepBadge" class="advanced-tree-step-badge">1 / 1</span><h3 id="huffStepPhase">建立森林</h3></div><p id="huffStepFormula" class="advanced-tree-formula" aria-live="polite"></p></header>
+                <div class="advanced-tree-player huff-player algorithm-player" aria-label="哈夫曼树构造与编码步骤控制"><button id="huffPrevious" type="button">← 上一步</button><button id="huffPlay" type="button" class="primary">自动播放</button><button id="huffNext" type="button">下一步 →</button><button id="huffReset" type="button">回到起点</button></div>
+                <div class="advanced-tree-strip"><b>当前森林根</b><div id="huffForestQueue" class="advanced-tree-chip-row" aria-label="按权值排列的当前森林根"></div></div>
+                <div class="advanced-tree-diagram-wrap"><svg id="huffDiagram" class="advanced-tree-diagram" role="img" aria-label="从多棵单结点树合并为哈夫曼树的完整森林"></svg></div>
+                <div class="huff-code-wrap"><table class="huff-code-table"><thead><tr><th>字符</th><th>权值</th><th>码字</th><th>码长</th></tr></thead><tbody id="huffCodeTableBody"></tbody></table></div>
+                <p id="huffMetric" class="huff-metric"></p>
+              </section>
+              <aside class="advanced-tree-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="huffTitle">哈夫曼树与编码</h3><p id="huffExplanation" class="advanced-tree-explanation" aria-live="polite"></p>
+                <div class="advanced-tree-actions" aria-label="森林选择、合并和编码路径联动说明">
+                  <button id="huffActionLook" type="button" class="advanced-tree-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="huffActionLookText"></span></button>
+                  <button id="huffActionDecision" type="button" class="advanced-tree-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="huffActionDecisionText"></span></button>
+                  <button id="huffActionResult" type="button" class="advanced-tree-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="huffActionResultText"></span></button>
+                </div>
+                <p id="huffActionSummary" class="advanced-tree-action-summary"></p><h4 class="advanced-tree-code-title">同步伪代码</h4><ol id="huffPseudocode" class="advanced-tree-pseudocode"></ol>
+                <p id="huffInputRule" class="advanced-tree-precondition"><b>输入约定：</b>输入 2～8 个互异符号，每项写成“符号:1～999 的正整数”。相同权值允许产生不同树形，但最小 WPL 相同。</p>
+              </aside>
+            </div>
+            <section class="advanced-tree-knowledge" aria-labelledby="huffKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="huffKnowledgeTitle">反复合并最小权值，让高频字符靠近根</h3><p>森林根序列、完整子树、每轮合并代价和最终编码表同步保留；不要只记“选最小两个”，还要观察新根如何回到森林继续参与下一轮比较。</p></header>
+              <div class="advanced-tree-knowledge-grid">
+                <article><h4>构造目的</h4><p>给定叶结点权值，哈夫曼算法构造带权路径长度 WPL 最小的二叉树。用于编码时，权值通常表示字符出现频率。</p></article>
+                <article><h4>每轮为什么选最小两棵</h4><p>越早被合并的叶会多增加一层深度。让较小权值承担更深路径，能把新增路径代价压到最低；新根的权值是两者之和，必须回到森林重新比较。</p></article>
+                <article><h4>WPL 的两种核对</h4><p>树构成后可算 Σ(叶权×叶深)；构造过程中也可累加每轮新根权值。两种结果相同，能够同时核对树形、深度和合并过程。</p></article>
+                <article><h4>码字怎样产生</h4><p>约定左分支为 0、右分支为 1，根到字符叶的比特串就是码字。左右 0/1 对调不改变码长和 WPL，因此具体码字并不唯一。</p></article>
+                <article><h4>为什么是前缀编码</h4><p>字符只放在叶结点，任何叶都不可能位于另一叶的根到叶路径中，所以任一码字都不会成为另一完整码字的前缀，可以即时唯一译码。</p></article>
+                <article><h4>结构性质</h4><p>哈夫曼树没有度为 1 的结点。若有 n 个叶结点，则有 n−1 个内部结点，共 2n−1 个结点；权值相同可能导致多棵同样最优的树。</p></article>
+                <article><h4>复杂度与实现</h4><p>使用最小堆维护森林根时，n−1 轮每次取出两棵并插回一棵，总时间 O(n log n)，保存树与堆需要 O(n) 空间。</p></article>
+              </div>
+              <aside class="advanced-tree-reading-guide"><b>阅读主线：</b>先看当前森林按根权排序 → 选出最小两棵 → 合并为完整新树并累加代价 → 把新根放回森林 → 只剩一棵后沿 0/1 路径写出每个叶的码字 → 用 WPL 与前缀性质核对结果。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="divideSortAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmDivideSortTab" hidden>
+          <section class="ds-lab" aria-labelledby="dsTitle">
+            <div class="ds-controls">
+              <label><span>算法模式</span><select id="dsMode"><option value="quick">快速排序</option><option value="merge">归并排序</option></select></label>
+              <label><span>关键情形</span><select id="dsPreset"></select></label>
+              <label class="ds-values-field"><span>待排序序列</span><input id="dsValues" type="text" inputmode="numeric" aria-describedby="dsInputRule" placeholder="例如：7, 2, 9, 2, 5, 1, 8, 4"></label>
+              <button id="dsBuild" type="button" class="primary">生成排序过程</button>
+              <p id="dsInputError" class="ds-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="ds-workspace">
+              <section class="ds-visual-card">
+                <header class="ds-step-head">
+                  <div><span id="dsStepBadge" class="ds-step-badge">1 / 1</span><h3 id="dsStepPhase">建立分治任务</h3></div>
+                  <p id="dsStepFormula" class="ds-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="ds-player algorithm-player" aria-label="快速排序与归并排序步骤控制">
+                  <button id="dsPrevious" type="button">← 上一步</button><button id="dsPlay" type="button" class="primary">自动播放</button><button id="dsNext" type="button">下一步 →</button><button id="dsReset" type="button">回到起点</button>
+                </div>
+                <div class="ds-diagram-wrap"><svg id="dsDiagram" class="ds-diagram" role="img" aria-label="快速排序分区或归并排序写回的完整数组过程"></svg></div>
+                <div class="ds-invariant"><b>完整结构：</b>主数组在每一步都保留。快速排序额外显示枢轴、扫描边界和待处理区间；归并排序额外显示临时数组、左右游标和递归调用链。</div>
+              </section>
+
+              <aside class="ds-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="dsTitle">快速排序：分区与递归区间</h3><p id="dsExplanation" class="ds-explanation" aria-live="polite"></p>
+                <div class="ds-actions" aria-label="排序动作与数组对象联动说明">
+                  <button id="dsActionLook" type="button" class="ds-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="dsActionLookText"></span></button>
+                  <button id="dsActionDecision" type="button" class="ds-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="dsActionDecisionText"></span></button>
+                  <button id="dsActionResult" type="button" class="ds-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="dsActionResultText"></span></button>
+                </div>
+                <p id="dsActionSummary" class="ds-action-summary"></p><h4 class="ds-code-title">同步伪代码</h4><ol id="dsPseudocode" class="ds-pseudocode"></ol>
+                <p id="dsInputRule" class="ds-precondition"><b>输入约定：</b>允许重复有限数值，2～12 项。</p>
+              </aside>
+            </div>
+
+            <section class="ds-knowledge" aria-labelledby="dsKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="dsKnowledgeTitle">同是分治：快速排序先定枢轴，归并排序后合并答案</h3><p>两种算法共用完整数组、递归区间与连续移动语言；切换模式后，步骤、辅助结构、不变量和伪代码分别重建，不把两个算法混成一条流程。</p></header>
+              <div class="ds-knowledge-grid">
+                <article><h4>快速排序的目的与主线</h4><p>用一次分区把一个记录放到最终位置，并让左侧不大于枢轴、右侧大于枢轴；随后只需递归解决两个更小区间。它不是每趟确定整个有序前缀，而是逐个确定枢轴位置。</p></article>
+                <article><h4>快速排序的分区不变量</h4><p>扫描 j 之前，A[low..i] 均不大于枢轴，A[i+1..j-1] 均大于枢轴，A[j..high-1] 尚未检查，枢轴暂存在 A[high]。交换只扩大左区，不破坏已经分类的部分。</p></article>
+                <article><h4>枢轴归位为什么有效</h4><p>扫描结束时 i 左侧都不大于枢轴，i 右侧到 high-1 都大于枢轴；把枢轴放到 i+1 后，其最终下标已经确定，后续递归不会再跨过该位置交换。</p></article>
+                <article><h4>快速排序的复杂度与边界</h4><p>平均时间 O(n log n)，最坏 O(n²)；递归栈平均 O(log n)、最坏 O(n)。常见原地实现不稳定。固定取右端枢轴时，有序或近乎有序输入容易产生极不平衡划分。</p></article>
+                <article><h4>归并排序的目的与主线</h4><p>先把区间递归拆到单元素，再把相邻有序段合成更大的有序段。算法的核心工作发生在“合并”阶段，主数组与临时数组必须同步观察，才能理解记录何时复制、何时真正写回。</p></article>
+                <article><h4>归并过程的不变量</h4><p>temp 已写前缀始终有序，并且恰好包含两段已经消费的记录；左右游标各自指向未处理的最小记录。两者比较后取较小者，就不会漏掉更小的候选。</p></article>
+                <article><h4>相等时先取左段的意义</h4><p>左右段内部已经保持原相对次序。相等关键字若先复制左段记录，就不会让原本靠后的右段记录越过它，因此归并排序可以稳定；若比较条件写成严格小于，稳定性可能被破坏。</p></article>
+                <article><h4>归并排序的复杂度与边界</h4><p>每层合并处理 n 个记录，共约 log n 层，时间始终为 O(n log n)；数组实现需要 O(n) 临时空间，递归还需 O(log n) 调用栈。它不依赖初始有序程度，但通常不是原地排序。</p></article>
+              </div>
+              <table class="ds-compare-table"><thead><tr><th>比较维度</th><th>快速排序</th><th>归并排序</th></tr></thead><tbody><tr><td>分治发生点</td><td>先分区，再递归</td><td>先递归，再合并</td></tr><tr><td>关键辅助状态</td><td>枢轴、i、j、递归区间</td><td>左右游标、临时数组、写回位置</td></tr><tr><td>最坏时间</td><td>O(n²)</td><td>O(n log n)</td></tr><tr><td>稳定性</td><td>通常不稳定</td><td>相等时先取左段可稳定</td></tr><tr><td>额外空间</td><td>递归栈，平均 O(log n)</td><td>临时数组 O(n)</td></tr></tbody></table>
+              <aside class="ds-reading-guide"><b>阅读主线：</b>快速排序看“当前记录与枢轴的关系如何扩大左右分区”；归并排序看“两个有序段的首项如何决定临时数组下一格，再怎样按序写回”。数组格中的“原#”用于追踪重复关键字的原始相对次序。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="expressionAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmExpressionTab" hidden>
+          <section class="stack-learning-lab expr-lab" aria-labelledby="exprTitle">
+            <div class="stack-learning-controls">
+              <label><span>关键情形</span><select id="exprPreset"></select></label>
+              <label><span>学习阶段</span><select id="exprPhase"><option value="all">完整流程</option><option value="convert">只看中缀转后缀</option><option value="evaluate">只看后缀求值</option></select></label>
+              <label><span>中缀表达式</span><input id="exprInput" type="text" aria-describedby="exprInputRule" placeholder="例如：3 + 4 * 2 / (1 - 5) ^ 2"></label>
+              <button id="exprBuild" type="button" class="primary">生成转换与求值过程</button>
+              <p id="exprInputError" class="stack-learning-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="stack-learning-workspace">
+              <section class="stack-learning-visual-card expr-visual-card">
+                <header class="stack-learning-step-head">
+                  <div><span id="exprStepBadge" class="stack-learning-step-badge">1 / 1</span><h3 id="exprStepPhase">读取中缀记号</h3></div>
+                  <p id="exprStepFormula" class="stack-learning-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="stack-learning-player expr-player algorithm-player" aria-label="表达式转换与求值步骤控制">
+                  <button id="exprPrevious" type="button">← 上一步</button><button id="exprPlay" type="button" class="primary">自动播放</button><button id="exprNext" type="button">下一步 →</button><button id="exprReset" type="button">回到起点</button>
+                </div>
+                <p id="exprDepthSummary" class="stack-learning-depth-summary">运算符栈峰值 — · 操作数栈峰值 —</p>
+                <div class="stack-learning-diagram-wrap"><svg id="exprDiagram" class="stack-learning-diagram" role="img" aria-label="中缀输入、运算符栈、后缀序列与操作数栈联动过程"></svg></div>
+                <p class="stack-learning-invariant"><b>完整结构：</b>每一步都保留完整中缀输入、运算符栈、已经形成的后缀序列和操作数栈；记号的入栈、出栈、输出和计算结果回栈使用连续空间运动，不只改变颜色。</p>
+              </section>
+
+              <aside class="stack-learning-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="exprTitle">中缀转后缀与后缀求值</h3><p id="exprExplanation" class="stack-learning-explanation" aria-live="polite"></p>
+                <div class="stack-learning-actions" aria-label="表达式动作与图中对象联动说明">
+                  <button id="exprActionLook" type="button" class="stack-learning-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="exprActionLookText"></span></button>
+                  <button id="exprActionDecision" type="button" class="stack-learning-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="exprActionDecisionText"></span></button>
+                  <button id="exprActionResult" type="button" class="stack-learning-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="exprActionResultText"></span></button>
+                </div>
+                <p id="exprActionSummary" class="stack-learning-action-summary"></p><h4 class="stack-learning-code-title">同步伪代码</h4><ol id="exprPseudocode" class="stack-learning-pseudocode"></ol>
+                <p id="exprInputRule" class="stack-learning-precondition"><b>输入约定：</b>支持非负数、括号和 +、−、×、÷、^；一次最多 24 个记号，当前不处理一元负号。</p>
+              </aside>
+            </div>
+
+            <section class="stack-learning-knowledge" aria-labelledby="exprKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="exprKnowledgeTitle">把“何时计算”编码进后缀次序，再用一个栈完成求值</h3><p>转换阶段解决优先级、结合性和括号；求值阶段只按后缀序列从左到右执行。右侧三段说明与左侧同一批对象联动，逐步阅读即可复原每个记号为何入栈、出栈或输出。</p></header>
+              <div class="stack-learning-knowledge-grid">
+                <article><h4>目的与总体主线</h4><p>中缀表达式适合人阅读，但执行时要反复判断优先级。先转换为后缀表达式，就把运算次序直接写入记号顺序；求值时只需遇数入栈、遇运算符弹出两个数并计算。</p></article>
+                <article><h4>转换阶段不变量</h4><p>后缀序列保存已经确定最终次序的记号；运算符栈保存尚不能输出的运算符。读入新运算符前，必须先弹出优先级更高的栈顶，以及同优先级且应左结合的栈顶。</p></article>
+                <article><h4>括号的作用</h4><p>左括号是运算符栈中的边界，右括号到来时把边界内运算符依次输出，随后左右括号都被丢弃。括号控制出栈时机，但不会出现在后缀表达式中。</p></article>
+                <article><h4>结合性边界</h4><p>+、−、×、÷在同优先级下左结合，所以新运算符到来时先弹出栈顶；^ 右结合，连续幂运算不能在相等优先级时提前弹栈，因此 2^3^2 对应 2 3 2 ^ ^。</p></article>
+                <article><h4>求值阶段不变量</h4><p>操作数栈保存尚未被某个后缀运算符消费的中间值。遇到运算符时先弹出的是右操作数，后弹出的是左操作数；对减法和除法颠倒顺序会直接得到错误结果。</p></article>
+                <article><h4>三种表达式与表达式树</h4><p>同一棵表达式树的前序、中序、后序遍历分别对应前缀式、中缀式和后缀式。前缀式通常从右向左求值，后缀式从左向右求值；中缀式需要优先级或必要括号消除歧义。</p></article>
+                <article><h4>最大栈深怎样判断</h4><p>必须沿真实扫描过程记录峰值。转换阶段只统计运算符和括号在运算符栈中的滞留；后缀求值中操作数使深度加一，二元运算符使深度净减一。两种栈的峰值不能混为一谈。</p></article>
+                <article><h4>终止、复杂度与边界</h4><p>输入扫描结束并排空运算符栈后得到完整后缀序列；后缀扫描结束时操作数栈必须恰好剩一个结果。转换和求值均为 O(n) 时间、O(n) 辅助空间；词法、函数和一元运算需另扩规则。</p></article>
+              </div>
+              <aside class="stack-learning-reading-guide"><b>阅读主线：</b>先看输入游标当前指向什么 → 再看它与运算符栈顶的优先级/括号关系 → 观察记号进入运算符栈或后缀序列 → 转换完成后沿后缀游标观察操作数入栈与二元运算结果回栈。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="recursionAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmRecursionTab" hidden>
+          <section class="stack-learning-lab rec-lab" aria-labelledby="recTitle">
+            <div class="stack-learning-controls">
+              <label><span>关键情形</span><select id="recPreset"></select></label>
+              <label><span>递归函数</span><select id="recMode"><option value="factorial">阶乘 fact(n)</option><option value="fibonacci">斐波那契 fib(n)</option></select></label>
+              <label><span>参数 n</span><input id="recN" type="number" min="0" max="8" step="1" aria-describedby="recInputRule"></label>
+              <button id="recBuild" type="button" class="primary">生成调用与返回过程</button>
+              <p id="recInputError" class="stack-learning-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="stack-learning-workspace">
+              <section class="stack-learning-visual-card rec-visual-card">
+                <header class="stack-learning-step-head">
+                  <div><span id="recStepBadge" class="stack-learning-step-badge">1 / 1</span><h3 id="recStepPhase">建立递归调用上下文</h3></div>
+                  <p id="recStepFormula" class="stack-learning-step-formula" aria-live="polite"></p>
+                </header>
+                <div class="stack-learning-player rec-player algorithm-player" aria-label="递归调用与返回步骤控制">
+                  <button id="recPrevious" type="button">← 上一步</button><button id="recPlay" type="button" class="primary">自动播放</button><button id="recNext" type="button">下一步 →</button><button id="recReset" type="button">回到起点</button>
+                </div>
+                <div class="stack-learning-diagram-wrap"><svg id="recDiagram" class="stack-learning-diagram rec-diagram" role="img" aria-label="递归源码、完整调用树、调用栈与返回通道联动过程"></svg></div>
+                <p class="stack-learning-invariant"><b>完整结构：</b>调用树保留所有已经发生的调用，完成结点不会消失；调用栈只保留尚未返回的活动链。调用产生新栈帧，返回值离开栈顶并沿返回地址写回父帧，两种结构必须同步阅读。</p>
+              </section>
+
+              <aside class="stack-learning-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="recTitle">递归调用、栈帧与返回恢复</h3><p id="recExplanation" class="stack-learning-explanation" aria-live="polite"></p>
+                <div class="stack-learning-actions" aria-label="递归动作与图中对象联动说明">
+                  <button id="recActionLook" type="button" class="stack-learning-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="recActionLookText"></span></button>
+                  <button id="recActionDecision" type="button" class="stack-learning-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="recActionDecisionText"></span></button>
+                  <button id="recActionResult" type="button" class="stack-learning-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="recActionResultText"></span></button>
+                </div>
+                <p id="recActionSummary" class="stack-learning-action-summary"></p><h4 class="stack-learning-code-title">同步伪代码</h4><ol id="recPseudocode" class="stack-learning-pseudocode"></ol>
+                <p id="recInputRule" class="stack-learning-precondition"><b>输入约定：</b>阶乘演示 0≤n≤8；斐波那契分支数增长更快，限制为 0≤n≤6。</p>
+              </aside>
+            </div>
+
+            <section class="stack-learning-knowledge" aria-labelledby="recKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="recKnowledgeTitle">递归的关键不是“自己调用自己”，而是每层都保存一份尚未完成的现场</h3><p>源码只有一份，运行时却会产生多个栈帧。调用树回答“总共展开了哪些子问题”，调用栈回答“当前还有哪些调用等待完成”，返回通道则解释子结果如何交还父层。</p></header>
+              <div class="stack-learning-knowledge-grid">
+                <article><h4>递归的目的与组成</h4><p>把规模为 n 的问题化为更小的同类问题。完整递归定义必须同时具备基本情况、递归情况和向基本情况收敛的规模变化；缺少任一项都可能无法终止。</p></article>
+                <article><h4>栈帧保存什么</h4><p>每次调用独立保存参数、局部变量、中间结果和返回地址。父调用发起子调用后并未消失，而是以“等待”状态留在栈中；这正是返回后能够从调用点之后继续执行的原因。</p></article>
+                <article><h4>调用树与调用栈的区别</h4><p>调用树保留整个递归展开历史，包含已完成分支；调用栈在任一时刻只是一条从根到当前活动调用的路径。不能用调用树中的结点总数直接当作最大栈深。</p></article>
+                <article><h4>调用与返回的不变量</h4><p>新调用只能压在当前栈顶之上；返回只能弹出当前栈顶，严格遵守后进先出。子结果先进入返回通道，再写入重新激活的父帧局部字段，父层才具备继续组合的条件。</p></article>
+                <article><h4>线性递归与分支递归</h4><p>fact(n) 每层只产生一个子调用，调用树是一条链，时间和最大栈深均为 O(n)。朴素 fib(n) 每个非基本调用产生两个分支，重复子问题导致指数级时间，但最大栈深仍为 O(n)。</p></article>
+                <article><h4>终止、代价与边界</h4><p>当活动调用命中基本情况，返回值逐层向上组合，根帧弹出后主调程序得到最终结果。递归深度过大会造成栈空间耗尽；尾递归能否优化取决于语言和实现，不能默认一定消除栈帧。</p></article>
+              </div>
+              <aside class="stack-learning-reading-guide"><b>阅读主线：</b>先看源码当前行和活动调用结点 → 查看栈顶帧保存的 n、阶段和返回位置 → 调用时跟随新帧入栈 → 基本情况出现后沿返回通道观察子结果写回父帧 → 直到根帧弹出。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="kmpAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmKmpTab" hidden>
+          <section class="linear-algorithm-lab kmp-lab" aria-labelledby="kmpTitle">
+            <div class="linear-lab-controls">
+              <label><span>关键情形</span><select id="kmpPreset"></select></label>
+              <label><span>学习模式</span><select id="kmpMode"><option value="build">构造 next 与 nextval</option><option value="next">使用 next 匹配</option><option value="nextval">使用 nextval 匹配</option></select></label>
+              <label><span>主串 T</span><input id="kmpText" type="text" aria-describedby="kmpInputRule" placeholder="例如：ababababca"></label>
+              <label><span>模式串 P</span><input id="kmpPattern" type="text" aria-describedby="kmpInputRule" placeholder="例如：ababca"></label>
+              <button id="kmpBuild" type="button" class="primary">生成 KMP 过程</button>
+              <p id="kmpInputError" class="linear-lab-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="linear-lab-workspace">
+              <section class="linear-visual-card kmp-visual-card">
+                <header class="linear-step-head"><div><span id="kmpStepBadge" class="linear-step-badge">1 / 1</span><h3 id="kmpStepPhase">建立匹配窗口</h3></div><p id="kmpStepFormula" class="linear-step-formula" aria-live="polite"></p></header>
+                <div class="linear-player kmp-player algorithm-player" aria-label="KMP 构造与匹配步骤控制"><button id="kmpPrevious" type="button">← 上一步</button><button id="kmpPlay" type="button" class="primary">自动播放</button><button id="kmpNext" type="button">下一步 →</button><button id="kmpReset" type="button">回到起点</button></div>
+                <div class="linear-diagram-wrap"><svg id="kmpDiagram" class="linear-diagram" role="img" aria-label="主串、模式串、指针与失配表联动的 KMP 过程"></svg></div>
+                <p class="linear-invariant"><b>完整结构：</b>匹配时主串、模式串、i、j、next 和 nextval 始终保留；失配只让模式串沿失配表整体右移，主串指针不回退。构造时完整模式串和两张表始终可见。</p>
+              </section>
+              <aside class="linear-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="kmpTitle">KMP：失配后复用已知前缀</h3><p id="kmpExplanation" class="linear-explanation" aria-live="polite"></p>
+                <div class="linear-actions" aria-label="KMP 动作与图中对象联动说明">
+                  <button id="kmpActionLook" type="button" class="linear-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="kmpActionLookText"></span></button>
+                  <button id="kmpActionDecision" type="button" class="linear-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="kmpActionDecisionText"></span></button>
+                  <button id="kmpActionResult" type="button" class="linear-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="kmpActionResultText"></span></button>
+                </div>
+                <p id="kmpActionSummary" class="linear-action-summary"></p><h4 class="linear-code-title">同步伪代码</h4><ol id="kmpPseudocode" class="linear-pseudocode"></ol>
+                <p id="kmpInputRule" class="linear-precondition"><b>输入约定：</b>主串不短于模式串且最多 24 字符；模式串为 2～12 字符；当前按字符匹配，不含空白。</p>
+              </aside>
+            </div>
+
+            <section class="linear-knowledge" aria-labelledby="kmpKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="kmpKnowledgeTitle">KMP 的收益来自“不让主串回头”，不是省掉所有字符比较</h3><p>next 记录模式串自身的前后缀信息。失配时已经比较成功的那段主串无需重读，只要把模式串移动到仍可能成立的最长边界位置；nextval 再跳过回退后必然重复的同字符失配。</p></header>
+              <div class="linear-knowledge-grid">
+                <article><h4>目的与主线</h4><p>在主串中查找模式串。朴素匹配失败后重设主串位置；KMP 把已匹配前缀所包含的信息编码进 next，使 i 单调向右，j 负责在模式串内回退。</p></article>
+                <article><h4>前缀与后缀边界</h4><p>构造 next 时寻找的是已知前缀中相等的真前缀和真后缀。它们必须短于当前完整片段；不能把整个片段本身同时算作前缀和后缀。</p></article>
+                <article><h4>next 的语义</h4><p>本实验采用 1 基下标：P[j] 失配时令 j←next[j]；next[1]=0。不同教材可能把表值整体平移或从 0 开始，做题前必须先确认定义再套数值。</p></article>
+                <article><h4>为什么 i 不回退</h4><p>失配前 T[i−j+1..i−1] 已与 P[1..j−1] 相等。若这段模式前缀存在相等边界，直接让对应前缀尾部对齐即可，主串中已确认的字符不必重新读取。</p></article>
+                <article><h4>nextval 的作用</h4><p>若 P[j] 与 P[next[j]] 相同，那么跳到 next[j] 后仍会拿同一个失配字符再比一次。nextval 沿链继续跳到字符不同的位置，只消除必然重复比较，不改变匹配结果。</p></article>
+                <article><h4>匹配终止条件</h4><p>j=m+1 表示模式串全部字符匹配，起点为 i−m；i=n+1 而 j 未越界表示失败。j=0 是哨兵状态，下一步让 i 前进并把 j 恢复到 1。</p></article>
+                <article><h4>复杂度</h4><p>构造失配表 O(m)，匹配 O(n)，合计 O(n+m)，辅助空间 O(m)。这里的线性结论依赖 i 不回退、j 的回退总量受模式长度控制。</p></article>
+                <article><h4>高频易错点</h4><p>不要用主串内容构造 next；不要把 next[j] 理解为移动距离而忽略当前下标口径；不要在失配时同时回退 i；比较 next 与 nextval 时必须使用同一套下标定义。</p></article>
+              </div>
+              <aside class="linear-reading-guide"><b>阅读主线：</b>先看 i、j 当前比较的两个字符 → 相等时两指针同步右移 → 失配时读取 next[j] 或 nextval[j] → 观察模式串整体移动而 i 保持 → 直到 j 越过模式末端或 i 耗尽主串。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="hashAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmHashTab" hidden>
+          <section class="linear-algorithm-lab hash-lab" aria-labelledby="hashTitle">
+            <div class="linear-lab-controls">
+              <label><span>关键情形</span><select id="hashPreset"></select></label>
+              <label><span>冲突处理</span><select id="hashMode"><option value="linear">线性探测</option><option value="quadratic">平方探测</option><option value="double">双散列</option><option value="chain">拉链法</option></select></label>
+              <label><span>表长 m</span><input id="hashSize" type="number" min="5" max="17" step="1" aria-describedby="hashInputRule"></label>
+              <label><span>操作序列</span><input id="hashOperations" type="text" aria-describedby="hashInputRule" placeholder="例如：+22 +1 +12 ?12 -1 ?12"></label>
+              <button id="hashBuild" type="button" class="primary">生成散列表过程</button>
+              <p id="hashInputError" class="linear-lab-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="linear-lab-workspace">
+              <section class="linear-visual-card hash-visual-card">
+                <header class="linear-step-head"><div><span id="hashStepBadge" class="linear-step-badge">1 / 1</span><h3 id="hashStepPhase">建立散列表操作环境</h3></div><p id="hashStepFormula" class="linear-step-formula" aria-live="polite"></p></header>
+                <div class="linear-player hash-player algorithm-player" aria-label="散列表操作步骤控制"><button id="hashPrevious" type="button">← 上一步</button><button id="hashPlay" type="button" class="primary">自动播放</button><button id="hashNext" type="button">下一步 →</button><button id="hashReset" type="button">回到起点</button></div>
+                <div class="linear-diagram-wrap"><svg id="hashDiagram" class="linear-diagram" role="img" aria-label="操作序列、开放定址探测或拉链法桶链联动过程"></svg></div>
+                <p class="linear-invariant"><b>完整结构：</b>每一步保留完整操作序列和整张散列表。开放定址显示空、占用、删除三态与完整探测序列；拉链法显示全部桶和桶内真实链指针，当前操作只强化实际访问的槽或结点。</p>
+              </section>
+              <aside class="linear-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="hashTitle">散列表：从散列地址到冲突链</h3><p id="hashExplanation" class="linear-explanation" aria-live="polite"></p>
+                <div class="linear-actions" aria-label="散列表动作与图中对象联动说明">
+                  <button id="hashActionLook" type="button" class="linear-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="hashActionLookText"></span></button>
+                  <button id="hashActionDecision" type="button" class="linear-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="hashActionDecisionText"></span></button>
+                  <button id="hashActionResult" type="button" class="linear-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="hashActionResultText"></span></button>
+                </div>
+                <p id="hashActionSummary" class="linear-action-summary"></p><h4 class="linear-code-title">同步伪代码</h4><ol id="hashPseudocode" class="linear-pseudocode"></ol>
+                <p id="hashInputRule" class="linear-precondition"><b>输入约定：</b>用 +键、?键、−键表示插入、查找、删除，共 1～18 项；表长 5～17。双散列模式要求表长为素数。</p>
+              </aside>
+            </div>
+
+            <section class="linear-knowledge" aria-labelledby="hashKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="hashKnowledgeTitle">散列查找先缩小到“应去哪里”，冲突策略再决定“沿哪里继续”</h3><p>散列函数把关键字映射到基本地址，但不同关键字可能同址。开放定址把冲突关键字分散到表内其他槽；拉链法把同义词保留在同一桶链。查找必须严格复现插入时的路径。</p></header>
+              <div class="linear-knowledge-grid">
+                <article><h4>目的与核心不变量</h4><p>希望由关键字直接得到存储位置。任一仍存在的关键字，都必须能从 h(key) 出发、沿当前冲突策略到达；插入、查找、删除必须共享同一规则。</p></article>
+                <article><h4>线性探测</h4><p>依次检查 h、h+1、h+2…（模 m）。实现简单且能覆盖全表，但连续占用区会形成一次聚集，使许多关键字共享越来越长的探测链。</p></article>
+                <article><h4>平方探测</h4><p>按 ±1²、±2²…偏移，减少一次聚集，但不保证任意表长下覆盖全部槽。出现“还有空槽却插不进去”时，应检查表长和探测序列，而非直接判表满。</p></article>
+                <article><h4>双散列</h4><p>用第二散列函数产生步长：dᵢ=i·h₂(key)。步长应与表长互素，才能遍历整个地址循环；实验用素数表长和 1～m−1 的步长保证这一点。</p></article>
+                <article><h4>删除标记为何必要</h4><p>开放定址中，真正空槽可终止失败查找；若删除后直接置空，会让后续同一冲突链上的关键字不可达。因此删除槽要保留“曾占用”状态，查找越过它继续。</p></article>
+                <article><h4>拉链法</h4><p>桶数组保存链头，同一散列地址的关键字接入同一链。查找只遍历目标桶；删除是真实断链和重连，不需要开放定址的删除标记，也不会占用其他桶的槽。</p></article>
+                <article><h4>装填因子与 ASL</h4><p>装填因子 α=表中记录数/表长。开放定址 α 必须小于 1，且 α 越大探测通常越长；拉链法允许 α&gt;1。平均查找长度还依赖散列均匀性与冲突策略。</p></article>
+                <article><h4>复杂度与边界</h4><p>均匀散列且装填适当时，插入、查找、删除平均可视为 O(1)；最坏会退化到 O(n)。ASL 计算必须区分成功与失败，并按题目给定的探测范围和概率口径统计。</p></article>
+              </div>
+              <aside class="linear-reading-guide"><b>阅读主线：</b>先读当前 +/?/− 操作 → 计算 h(key) → 开放定址逐槽看“空/占用/删除”，或在拉链法中沿目标桶逐结点比较 → 命中后更新，遇真正空槽/链尾后判失败 → 保存整张表再执行下一操作。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="disjointSetAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmDisjointSetTab" hidden>
+          <section class="linear-algorithm-lab dsu-lab" aria-labelledby="dsuTitle">
+            <div class="linear-lab-controls">
+              <label><span>关键情形</span><select id="dsuPreset"></select></label>
+              <label><span>Union 策略</span><select id="dsuStrategy"><option value="plain">朴素合并</option><option value="size">按大小合并</option></select></label>
+              <label><span>Find 优化</span><select id="dsuCompression"><option value="none">不压缩路径</option><option value="full">完整路径压缩</option></select></label>
+              <label><span>元素数 n</span><input id="dsuCount" type="number" min="2" max="12" step="1" aria-describedby="dsuInputRule"></label>
+              <label><span>操作序列</span><input id="dsuOperations" type="text" aria-describedby="dsuInputRule" placeholder="例如：U(0,1) U(1,2) F(0)"></label>
+              <button id="dsuBuild" type="button" class="primary">生成并查集过程</button>
+              <p id="dsuInputError" class="linear-lab-input-error" role="alert" hidden></p>
+            </div>
+
+            <div class="linear-lab-workspace">
+              <section class="linear-visual-card dsu-visual-card">
+                <header class="linear-step-head"><div><span id="dsuStepBadge" class="linear-step-badge">1 / 1</span><h3 id="dsuStepPhase">初始化不相交集合森林</h3></div><p id="dsuStepFormula" class="linear-step-formula" aria-live="polite"></p></header>
+                <div class="linear-player dsu-player algorithm-player" aria-label="并查集步骤控制"><button id="dsuPrevious" type="button">← 上一步</button><button id="dsuPlay" type="button" class="primary">自动播放</button><button id="dsuNext" type="button">下一步 →</button><button id="dsuReset" type="button">回到起点</button></div>
+                <div class="linear-diagram-wrap"><svg id="dsuDiagram" class="linear-diagram" role="img" aria-label="操作序列、双亲数组和不相交集合森林同步变化的并查集过程"></svg></div>
+                <p class="linear-invariant"><b>完整结构：</b>操作序列、双亲数组和整片森林在每一步始终同时保留。数组中的非负值与森林父边严格对应；负值结点是根，绝对值等于集合规模。Union 改挂整棵树，路径压缩只改同一集合内部的父指针。</p>
+              </section>
+              <aside class="linear-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="dsuTitle">并查集：沿父链找根，再按根合并</h3><p id="dsuExplanation" class="linear-explanation" aria-live="polite"></p>
+                <div class="linear-actions" aria-label="并查集动作与图中对象联动说明">
+                  <button id="dsuActionLook" type="button" class="linear-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="dsuActionLookText"></span></button>
+                  <button id="dsuActionDecision" type="button" class="linear-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="dsuActionDecisionText"></span></button>
+                  <button id="dsuActionResult" type="button" class="linear-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="dsuActionResultText"></span></button>
+                </div>
+                <p id="dsuActionSummary" class="linear-action-summary"></p><h4 class="linear-code-title">同步伪代码</h4><ol id="dsuPseudocode" class="linear-pseudocode"></ol>
+                <p id="dsuInputRule" class="linear-precondition"><b>输入约定：</b>元素编号为 0～n−1，n 为 2～12；F(x) 表示查根，U(x,y) 表示先查两根再合并；共 1～18 项，以空格或分号分隔。</p>
+              </aside>
+            </div>
+
+            <section class="linear-knowledge" aria-labelledby="dsuKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="dsuKnowledgeTitle">并查集维护的是“集合划分”，树形只是让 Find 与 Union 更快的内部表示</h3><p>每个集合用一棵有根树表示，全部集合组成森林；双亲数组同时保存树的父指针和根的规模。Find 沿父链返回代表根，Union 只连接两个不同的根，优化策略改变树形但不改变集合成员归属。</p></header>
+              <div class="linear-knowledge-grid">
+                <article><h4>目的与适用问题</h4><p>并查集高效支持“两个元素是否同集”和“合并两个集合”。它适合动态连通性、无向图判环和 Kruskal；不擅长拆分集合、删除成员或恢复两点间具体路径。</p></article>
+                <article><h4>双亲数组怎样读</h4><p>下标代表元素。S[i]≥0 时，其值是双亲下标；S[root]&lt;0 时该位置是根。本实验让负值绝对值记录集合规模，因此每条森林父边都必须与一个非负数组项对应。</p></article>
+                <article><h4>Initial、Find 与 Union</h4><p>Initial 把全部项置 −1；Find 沿双亲链直到负值根；Union 必须先 Find 两个普通元素，若根不同才连接。已知根之后，实际改挂本身是常数次写入。</p></article>
+                <article><h4>按大小合并为何有效</h4><p>把小树根挂到大树根下，只有小集合成员可能加深。某元素深度每增加 1，其所在集合规模至少翻倍，因此仅用按大小合并也能把树高限制在对数量级。</p></article>
+                <article><h4>路径压缩为何不改集合</h4><p>Find 先找到原根，再把路径结点直接改挂到该根。根与成员集合均未改变，只缩短内部父链；所以路径压缩优化查询，不是把不同集合合并。</p></article>
+                <article><h4>按大小与按秩不能混称</h4><p>按大小比较成员数；按秩比较树高的上界。两者都让较浅或较小的树挂到另一根，但维护字段不同。路径压缩后实际树高变化，秩通常不随之减小。</p></article>
+                <article><h4>复杂度结论</h4><p>朴素 Find 为 O(h)，最坏树高可达 O(n)。按大小/按秩合并与路径压缩同时使用时，m 次操作总成本为 O(mα(n))，单次摊还近似常数。</p></article>
+                <article><h4>高频易错点</h4><p>Find 返回根下标，不返回负规模值；负数越小通常表示集合越大；重复 Union 必须先判同根；路径压缩只改同一集合内部父指针；并查集判环默认面向无向图。</p></article>
+              </div>
+              <aside class="linear-reading-guide"><b>阅读主线：</b>先从操作序列取 F/U → 在数组与森林中同步定位元素 → 沿“孩子→双亲”箭头走到负值根 → Union 比较两根并改挂整棵树，或 Find 把经过路径直接压到根 → 最后复核每个根的负规模值和集合成员数。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="binarySearchAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmBinarySearchTab" hidden>
+          <section class="linear-algorithm-lab basic-array-lab binary-search-lab" aria-labelledby="bsTitle">
+            <div class="linear-lab-controls">
+              <label><span>关键情形</span><select id="bsPreset"></select></label>
+              <label><span>非递减数组</span><input id="bsValues" type="text" aria-describedby="bsInputRule" placeholder="例如：3, 8, 12, 17, 23"></label>
+              <label><span>目标值 key</span><input id="bsTarget" type="number" min="-999" max="999" step="1" aria-describedby="bsInputRule"></label>
+              <button id="bsBuild" type="button" class="primary">生成折半查找过程</button>
+              <p id="bsInputError" class="linear-lab-input-error" role="alert" hidden></p>
+            </div>
+            <div class="linear-lab-workspace">
+              <section class="linear-visual-card basic-array-visual-card bs-visual-card">
+                <header class="linear-step-head"><div><span id="bsStepBadge" class="linear-step-badge">1 / 1</span><h3 id="bsStepPhase">确认有序数组</h3></div><p id="bsStepFormula" class="linear-step-formula" aria-live="polite"></p></header>
+                <div class="linear-player basic-array-player bs-player algorithm-player" aria-label="折半查找步骤控制"><button id="bsPrevious" type="button">← 上一步</button><button id="bsPlay" type="button" class="primary">自动播放</button><button id="bsNext" type="button">下一步 →</button><button id="bsReset" type="button">回到起点</button></div>
+                <div class="linear-diagram-wrap"><svg id="bsDiagram" class="linear-diagram" role="img" aria-label="完整有序数组、目标值和 low mid high 同步变化的折半查找过程"></svg></div>
+                <p class="linear-invariant"><b>完整结构：</b>原数组始终保留；未被排除的闭区间由 low/high 明确包围。每次比较只读取 A[mid]，然后依赖有序性排除整整一半。区间变空才判失败。</p>
+              </section>
+              <aside class="linear-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="bsTitle">折半查找：用有序性证明哪一半不可能</h3><p id="bsExplanation" class="linear-explanation" aria-live="polite"></p>
+                <div class="linear-actions" aria-label="折半查找动作与数组联动说明">
+                  <button id="bsActionLook" type="button" class="linear-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="bsActionLookText"></span></button>
+                  <button id="bsActionDecision" type="button" class="linear-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="bsActionDecisionText"></span></button>
+                  <button id="bsActionResult" type="button" class="linear-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="bsActionResultText"></span></button>
+                </div>
+                <p id="bsActionSummary" class="linear-action-summary"></p><h4 class="linear-code-title">同步伪代码</h4><ol id="bsPseudocode" class="linear-pseudocode"></ol>
+                <p id="bsInputRule" class="linear-precondition"><b>输入约定：</b>2～12 个按非递减顺序排列的整数；允许重复。普通折半查找在重复值中只保证找到一个，不保证最左或最右。</p>
+              </aside>
+            </div>
+            <section class="linear-knowledge" aria-labelledby="bsKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="bsKnowledgeTitle">折半查找缩小的是“仍可能包含答案的下标区间”</h3><p>关键不在于机械背 low、high，而在于每次比较后能证明被排除半区中的所有值都不可能等于 key。</p></header>
+              <div class="linear-knowledge-grid">
+                <article><h4>目的与前提</h4><p>在有序顺序表中快速定位目标。随机访问使取 A[mid] 为 O(1)；链表即使有序，也不能直接获得同样的整体效率。</p></article>
+                <article><h4>区间不变量</h4><p>循环开始时，若目标存在，它一定在闭区间 [low,high]。比较后必须在保留此结论的前提下缩小区间。</p></article>
+                <article><h4>为何能排除一半</h4><p>key&lt;A[mid] 时，mid 右侧均不小于 A[mid]；key&gt;A[mid] 时，mid 左侧均不大于 A[mid]。这一步完全依赖有序性。</p></article>
+                <article><h4>终止与失败</h4><p>命中时返回 mid；low&gt;high 表示候选区间为空，返回失败标记。不能在 low=high 时提前漏掉最后一个候选。</p></article>
+                <article><h4>复杂度</h4><p>每轮候选规模至多减半，比较次数为 O(log n)，迭代实现额外空间 O(1)。成功与失败查找均为对数量级。</p></article>
+                <article><h4>重复值边界</h4><p>普通版本返回任意一个相等位置。找第一个等于、最后一个等于或插入边界时，命中后仍需继续向一侧收缩。</p></article>
+              </div>
+              <aside class="linear-reading-guide"><b>阅读主线：</b>确认数组有序 → 用 low/high 圈出全部候选 → 计算 mid → 比较 key 与 A[mid] → 用有序性证明并排除一半 → 命中返回，或直到区间为空。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="insertionSortAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmInsertionSortTab" hidden>
+          <section class="linear-algorithm-lab basic-array-lab insertion-sort-lab" aria-labelledby="insTitle">
+            <div class="linear-lab-controls">
+              <label><span>关键情形</span><select id="insPreset"></select></label>
+              <label><span>定位方式</span><select id="insMode"><option value="direct">从右向左顺序比较</option><option value="binary">折半定位插入位置</option></select></label>
+              <label><span>待排序数组</span><input id="insValues" type="text" aria-describedby="insInputRule" placeholder="例如：49, 38, 65, 97"></label>
+              <button id="insBuild" type="button" class="primary">生成插入排序过程</button>
+              <p id="insInputError" class="linear-lab-input-error" role="alert" hidden></p>
+            </div>
+            <div class="linear-lab-workspace">
+              <section class="linear-visual-card basic-array-visual-card ins-visual-card">
+                <header class="linear-step-head"><div><span id="insStepBadge" class="linear-step-badge">1 / 1</span><h3 id="insStepPhase">建立初始有序区</h3></div><p id="insStepFormula" class="linear-step-formula" aria-live="polite"></p></header>
+                <div class="linear-player basic-array-player ins-player algorithm-player" aria-label="插入排序步骤控制"><button id="insPrevious" type="button">← 上一步</button><button id="insPlay" type="button" class="primary">自动播放</button><button id="insNext" type="button">下一步 →</button><button id="insReset" type="button">回到起点</button></div>
+                <div class="linear-diagram-wrap"><svg id="insDiagram" class="linear-diagram" role="img" aria-label="完整数组、有序前缀、暂存记录与后移过程同步变化的插入排序"></svg></div>
+                <p class="linear-invariant"><b>完整结构：</b>每趟开始时前缀已有序。待插记录先整体取出，较大记录逐格右移，最后写入唯一空位；数组中的其余记录和原始身份始终保留。</p>
+              </section>
+              <aside class="linear-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="insTitle">插入排序：定位空位，再保持有序地扩展前缀</h3><p id="insExplanation" class="linear-explanation" aria-live="polite"></p>
+                <div class="linear-actions" aria-label="插入排序动作与数组联动说明">
+                  <button id="insActionLook" type="button" class="linear-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="insActionLookText"></span></button>
+                  <button id="insActionDecision" type="button" class="linear-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="insActionDecisionText"></span></button>
+                  <button id="insActionResult" type="button" class="linear-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="insActionResultText"></span></button>
+                </div>
+                <p id="insActionSummary" class="linear-action-summary"></p><h4 class="linear-code-title">同步伪代码</h4><ol id="insPseudocode" class="linear-pseudocode"></ol>
+                <p id="insInputRule" class="linear-precondition"><b>输入约定：</b>2～10 个整数，允许重复。折半插入只改变“查找插入位置”的方式，顺序表中的元素后移仍不可省略。</p>
+              </aside>
+            </div>
+            <section class="linear-knowledge" aria-labelledby="insKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="insKnowledgeTitle">插入排序把未排序记录逐个插入一个持续扩大的有序前缀</h3><p>教学主线是“暂存完整记录—定位—右移—写回”，而不是把多个赋值压成一次静态换图。</p></header>
+              <div class="linear-knowledge-grid">
+                <article><h4>核心不变量</h4><p>处理第 i 项之前，A[0..i−1] 已按关键字有序；本趟结束后 A[0..i] 有序，其他待排序记录仍完整保留。</p></article>
+                <article><h4>直接插入</h4><p>从有序区右端向左比较，遇到严格大于 key 的记录就右移，遇到 ≤key 的位置停止。比较和搬移交织进行。</p></article>
+                <article><h4>折半插入</h4><p>先在有序区折半寻找第一个 &gt;key 的位置，再统一后移。它减少比较次数，但不会改变顺序存储所需的搬移数量。</p></article>
+                <article><h4>稳定性的来源</h4><p>相等时把新记录插到已有相等记录之后；搬移条件必须是“严格大于”。动画保留原序编号，用于直接核对稳定性。</p></article>
+                <article><h4>复杂度与适用性</h4><p>平均和最坏时间 O(n²)，最好 O(n)；额外空间 O(1)。适合规模较小或基本有序的数据，也常用于高级排序的小区间。</p></article>
+                <article><h4>高频易错点</h4><p>折半插入排序仍是 O(n²)；暂存的是整条记录而非只存关键字；后移不是相邻交换；插入位置边界要维持稳定性。</p></article>
+              </div>
+              <aside class="linear-reading-guide"><b>阅读主线：</b>确认有序前缀 → 取出 A[i] → 顺序或折半定位 → 从右向左逐项后移 → 把暂存记录写入空位 → 有序前缀扩大一项。</aside>
+            </section>
+          </section>
+        </section>
+
+        <section id="elementarySortAlgorithmPanel" class="algorithm-lab-panel" role="tabpanel" aria-labelledby="algorithmElementarySortTab" hidden>
+          <section class="linear-algorithm-lab basic-array-lab elementary-sort-lab" aria-labelledby="elsTitle">
+            <div class="linear-lab-controls">
+              <label><span>关键情形</span><select id="elsPreset"></select></label>
+              <label><span>排序方式</span><select id="elsMode"><option value="bubble">冒泡排序</option><option value="selection">简单选择排序</option></select></label>
+              <label><span>待排序数组</span><input id="elsValues" type="text" aria-describedby="elsInputRule" placeholder="例如：49, 38, 65, 97"></label>
+              <button id="elsBuild" type="button" class="primary">生成排序过程</button>
+              <p id="elsInputError" class="linear-lab-input-error" role="alert" hidden></p>
+            </div>
+            <div class="linear-lab-workspace">
+              <section class="linear-visual-card basic-array-visual-card els-visual-card">
+                <header class="linear-step-head"><div><span id="elsStepBadge" class="linear-step-badge">1 / 1</span><h3 id="elsStepPhase">准备第一趟</h3></div><p id="elsStepFormula" class="linear-step-formula" aria-live="polite"></p></header>
+                <div class="linear-player basic-array-player els-player algorithm-player" aria-label="冒泡与简单选择排序步骤控制"><button id="elsPrevious" type="button">← 上一步</button><button id="elsPlay" type="button" class="primary">自动播放</button><button id="elsNext" type="button">下一步 →</button><button id="elsReset" type="button">回到起点</button></div>
+                <div class="linear-diagram-wrap"><svg id="elsDiagram" class="linear-diagram" role="img" aria-label="完整数组、比较窗口、最小位置和已确定区同步变化的基础排序过程"></svg></div>
+                <p class="linear-invariant"><b>完整结构：</b>冒泡每次只比较相邻记录，并让本趟最大值逐步向右；简单选择完整扫描未排序区，记录 min，最后至多做一次远距离交换。</p>
+              </section>
+              <aside class="linear-explain-card">
+                <p class="eyebrow">当前动作解释</p><h3 id="elsTitle">冒泡与简单选择：都按趟确定位置，动作依据并不相同</h3><p id="elsExplanation" class="linear-explanation" aria-live="polite"></p>
+                <div class="linear-actions" aria-label="冒泡与选择排序动作联动说明">
+                  <button id="elsActionLook" type="button" class="linear-action is-look" aria-pressed="false"><small>① 看哪里</small><span id="elsActionLookText"></span></button>
+                  <button id="elsActionDecision" type="button" class="linear-action is-decision" aria-pressed="false"><small>② 判断什么</small><span id="elsActionDecisionText"></span></button>
+                  <button id="elsActionResult" type="button" class="linear-action is-result" aria-pressed="false"><small>③ 发生什么</small><span id="elsActionResultText"></span></button>
+                </div>
+                <p id="elsActionSummary" class="linear-action-summary"></p><h4 class="linear-code-title">同步伪代码</h4><ol id="elsPseudocode" class="linear-pseudocode"></ol>
+                <p id="elsInputRule" class="linear-precondition"><b>输入约定：</b>2～10 个整数，允许重复。模式切换会重新生成独立步骤；两个算法只共用数组画布，不共用判断语义。</p>
+              </aside>
+            </div>
+            <section class="linear-knowledge" aria-labelledby="elsKnowledgeTitle">
+              <header><p class="eyebrow">算法理解</p><h3 id="elsKnowledgeTitle">同为 O(n²)，冒泡消除相邻逆序，简单选择寻找全区最小值</h3><p>把两者放在同一页面，是为了直接比较“每次比较后是否交换”“每趟最终确定哪一端”以及稳定性为何不同。</p></header>
+              <div class="linear-knowledge-grid">
+                <article><h4>冒泡排序主线</h4><p>从左向右比较相邻记录，逆序才交换。较大值不断右移，一趟结束后未确定区最大值落到右端最终位置。</p></article>
+                <article><h4>冒泡提前结束</h4><p>若完整一趟没有交换，则未确定区不存在相邻逆序，整个数组已经有序，可立即停止剩余趟数。</p></article>
+                <article><h4>简单选择主线</h4><p>扫描未排序区只更新 min，不立即交换；扫描完成后，把最小记录与区间首位交换，使已确定前缀扩大一项。</p></article>
+                <article><h4>稳定性对比</h4><p>冒泡只交换严格逆序的相邻记录，因此稳定；简单选择的远距离交换可能越过相等记录，所以通常不稳定。</p></article>
+                <article><h4>复杂度对比</h4><p>两者平均与最坏均为 O(n²)、额外空间 O(1)。带交换标志的冒泡最好 O(n)；简单选择的比较次数基本固定，但交换至多 n−1 次。</p></article>
+                <article><h4>高频易错点</h4><p>“每趟确定一个元素”不能区分两算法；冒泡确定右端最大值，选择确定左端最小值；比较次数少与交换次数少也不是同一指标。</p></article>
+              </div>
+              <aside class="linear-reading-guide"><b>阅读主线：</b>先认清当前模式 → 冒泡看相邻窗口并按需交换，选择看 j 与 min 并延迟交换 → 一趟结束只扩展相应的已确定区 → 用原序编号判断稳定性。</aside>
+            </section>
+          </section>
+        </section>
+      </div>
+    </section>
+
+    <section id="pitfallsView" class="view" role="tabpanel" aria-labelledby="pitfallsTab" hidden>
+      <div class="section-head"><div><p class="eyebrow">普通练习托管 · 只保留稳定的判断边界</p><h2>易错小知识点</h2></div><p>这里收纳不值得扩成完整知识卡、但容易在选择题中误判的细节。它们不计入用户错题，也不混入主知识卡。</p></div>
+      <section class="pitfall-toolbar">
+        <label class="search"><span>检索易错点</span><input id="pitfallSearch" type="search" placeholder="输入题干、结论、标签或来源"></label>
+        <label><span>科目</span><select id="pitfallSubject"><option value="all">全部科目</option></select></label>
+        <label><span>章节</span><select id="pitfallChapter"><option value="all">全部章节</option></select></label>
+        <div class="glossary-count"><strong id="pitfallVisibleCount">0</strong><span> / <b id="pitfallTotalCount">0</b> 条</span></div>
+      </section>
+      <section id="pitfallList" class="pitfall-list"></section>
+      <div class="progressive-actions"><button id="loadMorePitfalls" type="button" class="load-more" hidden></button></div>
+      <div id="pitfallEmpty" class="empty" hidden>没有匹配的易错小知识点。</div>
+    </section>
+
+  </main>
+
+  <dialog id="entryDialog" aria-labelledby="entryTitle">
+    <form id="entryForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">个人学习材料</p><h2 id="entryTitle">添加卡片</h2></div><button type="button" class="icon" data-close aria-label="关闭卡片编辑">×</button></div>
+      <input id="editId" type="hidden">
+      <div class="form-grid">
+        <label><span>类型</span><select id="entryType" required><option value="wrong">错题与复盘示例</option><option value="knowledge">知识卡</option></select></label>
+        <label><span>来源类型</span><select id="entrySourceKind" required><option>练习题</option><option>考研真题</option><option>教材整理</option><option>混合整理</option><option>自编示例</option></select></label>
+        <label><span>资料出处（可选）</span><input id="entrySourceNote" placeholder="例如书名与章节"></label>
+        <label id="entryKnowledgeScopeField"><span>知识重要性（仅知识卡）</span><select id="entryKnowledgeScope"><option value="syllabus">考纲知识点</option><option value="supplementary">辅助知识点</option></select></label>
+        <label><span>科目</span><select id="entrySubject" required></select></label>
+        <label><span>章节</span><input id="entryChapter" required placeholder="如：存储系统"></label>
+        <label><span>能力类型</span><select id="entrySkill"><option>定义辨析</option><option>分类判断</option><option>过程推演</option><option>计算应用</option><option>跨章综合</option></select></label>
+      </div>
+      <label><span>题目 / 自测问题</span><textarea id="entryPrompt" required rows="3"></textarea></label>
+      <label><span>答案 / 正确结论</span><textarea id="entryAnswer" required rows="4"></textarea></label>
+      <label><span>考点提示（可选）</span><textarea id="entryExamNote" rows="2" placeholder="仅填写明确考点依据、典型问法或核心判断"></textarea></label>
+      <label><span>关键过程（状态、位段、时序或算法步骤）</span><textarea id="entryProcess" rows="3"></textarea></label>
+      <div class="form-grid">
+        <label><span>主错因</span><select id="entryCause"><option value="">不适用</option><option>D 定义边界</option><option>C 条件遗漏</option><option>P 过程推演</option><option>B 位数边界</option><option>L 层次混淆</option><option>A 算法计算</option><option>I 跨章连接</option><option>T 时间分配</option></select></label>
+        <label><span>标签（逗号分隔）</span><input id="entryTags" placeholder="如：Cache, 地址映射"></label>
+      </div>
+      <label><span>防错规则 / 易混点</span><textarea id="entryRule" rows="2" placeholder="下次看到……先确认……"></textarea></label>
+      <div class="dialog-actions"><button type="button" data-close>取消</button><button class="primary" type="submit">保存卡片</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="termDialog" class="term-dialog" aria-labelledby="termDialogName">
+    <div class="term-dialog-shell">
+      <div class="dialog-head">
+        <div class="term-dialog-nav"><button id="termBack" type="button" hidden>← 上一名词</button><p class="eyebrow">名词解释</p></div>
+        <button id="closeTermDialog" type="button" class="icon" aria-label="关闭名词解释">×</button>
+      </div>
+      <h2 id="termDialogName"></h2>
+      <span id="termDialogType" class="term-type-badge"></span>
+      <span id="termDialogSources" class="term-source-tags"></span>
+      <p id="termDialogAlias" class="term-dialog-alias"></p>
+      <p id="termDialogSummary" class="term-dialog-summary"></p>
+      <div id="termDialogDetail" class="term-dialog-detail"></div>
+      <div id="termDialogExamNote" class="exam-note" hidden></div>
+      <div class="term-dialog-related"><span>正文未出现的补充关系</span><div id="termDialogLinks"></div><div class="relation-legend compact"><span class="relation-peer">同级</span><span class="relation-parent">上位</span></div></div>
+      <p class="term-dialog-hint">关闭窗口后，你仍会停留在原来的错题或知识卡位置。</p>
+    </div>
+  </dialog>
+
+  <dialog id="knowledgeDialog" class="knowledge-dialog" aria-labelledby="knowledgeDialogTitle">
+    <div class="knowledge-dialog-shell">
+      <div class="dialog-head">
+        <div><p id="knowledgeDialogMeta" class="eyebrow">知识点详情</p><h2 id="knowledgeDialogTitle"></h2></div>
+        <button id="closeKnowledgeDialog" type="button" class="icon" aria-label="关闭知识点详情">×</button>
+      </div>
+      <div id="knowledgeDialogAnswer" class="knowledge-dialog-answer"></div>
+      <div id="knowledgeDialogExamNote" class="exam-note" hidden></div>
+      <div id="knowledgeDialogProcess" class="process-block"></div>
+      <div id="knowledgeDialogCause" class="wrong-cause" hidden></div>
+      <blockquote id="knowledgeDialogRule" class="rule"></blockquote>
+      <div id="knowledgeDialogQuality" class="quality-note" hidden></div>
+      <div id="knowledgeDialogSource" class="source-links"></div>
+      <div id="knowledgeDialogDemo" hidden></div>
+      <p class="term-dialog-hint">名词仍可直接点击查看解释；关闭窗口后，导图的展开位置不会改变。</p>
+    </div>
+  </dialog>
+
+  <dialog id="quizSetup" class="quiz-panel" aria-labelledby="quizSetupTitle">
+    <div class="quiz-shell">
+      <h2 id="quizSetupTitle">安排本轮复习</h2>
+      <p>到期卡优先；未学卡单独限量。当前筛选沿用“知识与错题”中的条件。</p>
+      <div class="review-settings">
+        <label>范围<select id="quizScope"><option value="current">当前筛选</option><option value="all">全部科目与卡片</option></select></label>
+        <label>内容<select id="quizMode"><option value="due-new">到期优先，少量新卡</option><option value="due">仅已学到期卡</option><option value="new">仅未学卡</option><option value="all">范围内全部卡（含未到期）</option></select></label>
+        <label>本轮最多<input id="quizLimit" type="number" min="1" max="100" value="20"></label>
+        <label>其中新卡最多<input id="quizNewLimit" type="number" min="0" max="100" value="5"></label>
+      </div>
+      <p id="quizPreview" role="status"></p>
+      <div class="quiz-actions"><button id="beginQuiz" class="primary">开始本轮</button><button id="cancelQuizSetup">取消</button></div>
+    </div>
+  </dialog>
+
+  <dialog id="quizPanel" class="quiz-panel" aria-labelledby="quizProgress">
+    <div class="quiz-shell">
+      <div class="dialog-head"><div><p class="eyebrow">主动回忆</p><h2 id="quizProgress">第 1 题</h2></div><button id="closeQuiz" type="button" class="icon" aria-label="关闭复习">×</button></div>
+      <div id="quizQuestion">
+      <div id="quizMeta" class="meta"></div>
+      <h3 id="quizPrompt"></h3>
+      <div id="quizAnswer" class="quiz-answer" hidden></div>
+      <div class="quiz-actions"><button id="revealAnswer" class="primary">显示答案</button><div id="gradeArea" hidden><span>现在掌握得：</span><button data-level="0">陌生</button><button data-level="1">模糊</button><button data-level="2">会用</button><button data-level="3">熟练</button></div><button id="nextQuiz" hidden>暂不评级，下一题</button></div>
+      </div>
+      <div id="quizComplete" hidden><p id="quizSummary" role="status"></p><button id="finishQuiz" class="primary">完成并返回</button></div>
+    </div>
+  </dialog>
+
+  <template id="cardTemplate">
+    <article class="study-card">
+      <div class="card-head"><div class="meta"></div><span class="level-badge"></span></div>
+      <div class="prompt" role="heading" aria-level="3"></div>
+      <div class="tags"></div>
+      <button class="reveal">展开答案</button>
+      <div class="answer" hidden><div class="answer-text"></div><div class="exam-note" hidden></div><div class="process-block"></div><blockquote class="rule"></blockquote><div class="quality-note" hidden></div><div class="source-links"></div></div>
+      <div class="card-foot"><div class="ratings"><span>掌握度</span><button data-level="0">陌生</button><button data-level="1">模糊</button><button data-level="2">会用</button><button data-level="3">熟练</button></div><div class="card-tools"><span class="review-date"></span><button class="edit">编辑</button><button class="delete">删除</button></div></div>
+    </article>
+  </template>
+  <template id="termTemplate">
+    <article class="term-card">
+      <div class="term-summary">
+        <span><span class="term-title-line"><b class="term-name"></b><em class="term-type-badge"></em><span class="term-source-tags"></span></span><small class="term-alias"></small></span>
+        <span class="term-short"></span>
+        <button class="term-toggle" type="button" aria-expanded="false"><i>展开</i></button>
+      </div>
+      <div class="term-detail" hidden>
+        <div class="term-detail-text"></div>
+        <div class="term-exam-note exam-note" hidden></div>
+        <div class="term-related"><span>补充关系</span><div></div></div>
+      </div>
+    </article>
+  </template>
+  <div id="progressiveStatus" class="sr-only" role="status" aria-live="polite"></div>
+  <div id="appNotice" class="app-notice" role="status" aria-live="polite" hidden></div>
+  <noscript><p class="noscript-note">学习台需要启用 JavaScript 才能检索和复习卡片。</p></noscript>
+
+  <!-- Large secondary views are loaded after the first screen or on first use. -->
+
+  <script data-lazy-src="assets/hardware/hardware-graph-contracts.js?v=b4be2eb56b351a91" data-resource-group="hardware"></script>
+
+  <script data-lazy-src="assets/hardware/atlas.js?v=da8a9646aa16368e" data-resource-group="hardware"></script>
+  <script data-lazy-src="assets/hardware/hardware-map.js?v=902371b021d6c0bb" data-resource-group="hardware"></script>
+  <script data-lazy-src="assets/processes/mechanism-processes.js?v=66a731ed78f4c865" data-resource-group="processes"></script>
+  <script data-lazy-src="assets/algorithms/algorithm-labs.js?v=fc7cfafb5819c05d" data-resource-group="algorithms"></script>
+  <script data-lazy-src="assets/algorithms/heap-adjustment-lab.js?v=7ff93e4a0cd750a7" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/binary-tree-scene.js?v=e6332c914d703fc9" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/red-black-tree-lab.js?v=8e865cad18e1d4d0" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/b-tree-lab.js?v=2343d9bfbf0465fc" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/external-sorting-model.js?v=0351247bfb4a550c" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/external-sort-lab.js?v=4c3008a7e19c42cd" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/graph-traversal-model.js?v=6ad4e17dfe6f2437" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/graph-traversal-lab.js?v=38a9684d9c085cda" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/mst-model.js?v=f60b8435891fa5a1" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/mst-lab.js?v=608705fb1849058c" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/shortest-path-model.js?v=784521d828fb8b63" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/shortest-path-lab.js?v=767f40b8c646f070" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/dag-analysis-model.js?v=ec97a7e9f7757a39" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/dag-analysis-lab.js?v=eea34a034f1ffa68" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/search-tree-model.js?v=ff8610e72c92c29f" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/search-tree-lab.js?v=97f091fa00c05ec6" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/tree-learning-model.js?v=40cdbd5314981228" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/tree-learning-labs.js?v=779d9308aeef7867" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/threaded-tree-model.js?v=b0a310457ed69721" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/threaded-tree-lab.js?v=a1093921d0aad379" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/huffman-model.js?v=e2a8d784b76ee84b" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/huffman-lab.js?v=013c2a8c04b17b10" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/divide-sort-model.js?v=273def24a7cffd11" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/divide-sort-lab.js?v=0a9f9532708b0f5d" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/stack-scene.js?v=44dac1d52f7743e9" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/expression-model.js?v=0bb273d180fb48a0" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/expression-lab.js?v=9d4e2416c986f3a2" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/recursion-model.js?v=9ab7cf6350d52a6a" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/recursion-lab.js?v=22a95aa709ddc2af" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/array-cursor-scene.js?v=d080c5688b0be476" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/kmp-model.js?v=dd4b5ebd6b4dd06f" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/kmp-lab.js?v=789a7b2650f36b9e" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/hash-model.js?v=3db2981c88e910d1" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/hash-lab.js?v=ec276471cbc9dd1c" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/disjoint-set-model.js?v=8fc93cce7dc118df" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/disjoint-set-scene.js?v=ee687d0d7c7d6cb9" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/disjoint-set-lab.js?v=298ccdb415a0b201" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/basic-array-model.js?v=699b302172e3d59e" data-resource-group="algorithms"></script>
+<script data-lazy-src="assets/algorithms/basic-array-labs.js?v=292b05764b26a737" data-resource-group="algorithms"></script>
+  <script>
+window.studyDeskLoadPlan = /* build:load-plan */ null;
+(function () {
+  var message = document.getElementById("startupMessage");
+  var retry = document.getElementById("startupRetry");
+  var overview = document.getElementById("loadOverview");
+  var start, failed = false, started = false;
+  var slow = setTimeout(function () {
+    if (started || failed) return;
+    message.textContent = "页面组件等待响应较久，仍在尝试。可重新打开页面。";
+    retry.hidden = false;
+    overview.dataset.attention = "true";
+  }, 12000);
+
+  function showFailure() {
+    if (started) return;
+    failed = true;
+    clearTimeout(slow);
+    overview.dataset.attention = "true";
+    message.textContent = "页面组件加载失败，可以重新打开页面。";
+    retry.hidden = false;
+  }
+
+  function replaceChildren() {
+    var fragment = this.ownerDocument.createDocumentFragment();
+    fragment.append.apply(fragment, arguments);
+    this.textContent = "";
+    this.appendChild(fragment);
+  }
+
+  [Element.prototype, DocumentFragment.prototype].forEach(function (prototype) {
+    if (typeof prototype.replaceChildren !== "function") {
+      Object.defineProperty(prototype, "replaceChildren", {
+        value: replaceChildren,
+        configurable: true,
+        writable: true
+      });
+    }
+  });
+
+  window.addEventListener("error", function (event) {
+    var target = event.target;
+    if ((target === window && /\/assets\/(?:core|content)\//.test(event.filename || "")) ||
+        (target && target.hasAttribute && target.hasAttribute("data-startup-resource"))) {
+      showFailure();
+    }
+  }, true);
+  document.addEventListener("DOMContentLoaded", function () {
+    if (failed || !start) return showFailure();
+    clearTimeout(slow);
+    started = true;
+    start();
+  });
+
+  window.studyDeskReady = function (run) { start = run; };
+})();
+</script>
+  <script defer data-startup-resource src="assets/core/load-progress.js?v=96f110e0b74ef45a"></script>
+  <script defer data-startup-resource src="assets/content/first-page.js?v=74c946e520493d0f"></script>
+  <script defer data-startup-resource src="assets/core/resources.js?v=4480218d2e3ff6f3"></script>
+  <script data-lazy-src="assets/content/outlines.js?v=09b8343b1a3f5a1c" data-resource-group="outlines"></script>
+  <script data-lazy-src="assets/content/pitfalls.js?v=7974e048af15fe21" data-resource-group="pitfalls"></script>
+  <script defer data-startup-resource src="assets/core/review-model.js?v=36ab945b9338e0e7"></script>
+
+  <script defer data-startup-resource src="assets/core/app.js?v=a44016bfa78976db"></script>
+
+</body>
+</html>
