@@ -65,9 +65,9 @@
         actor("cpu", "CPU 请求", "给出主存地址和读写意图", "card", 34, 238, 160, 96),
         actor("address", "地址字段", "拆成标记、组索引和块内偏移", "table", 238, 68, 230, 112),
         actor("tag", "标记阵列", "保存有效位、标记和替换状态", "memory", 510, 54, 190, 126),
-        actor("compare", "命中 / 替换控制", "比较标记；缺失时选择目标行", "diamond", 758, 64, 160, 110),
+        actor("compare", "命中 / 替换控制", "比较标记；缺失时选择目标行", "decision", 820, 44, 160, 150),
         actor("data", "数据阵列", "保存各 Cache 行的数据块", "memory", 494, 264, 210, 132),
-        actor("select", "块内选择", "按偏移选择目标字或字节", "diamond", 760, 278, 160, 108),
+        actor("select", "块内选择", "按偏移选择目标字或字节", "decision", 760, 264, 160, 136),
         actor("memory", "主存 / 下级 Cache", "缺失时提供整块，必要时接收脏块写回", "memory", 884, 458, 202, 112, true)
       ],
       links: [
@@ -224,7 +224,7 @@
         actor("pa", "物理地址", "页框号与原页内偏移拼接", "table", 790, 70, 192, 104),
         actor("cache", "Cache", "按物理地址或题设方式查询数据", "memory", 850, 294, 194, 126),
         actor("memory", "主存页框", "保存当前驻留页面和页表", "memory", 520, 300, 214, 132),
-        actor("fault", "OS 缺页处理", "选择页框、调页并修复页表状态", "diamond", 246, 318, 180, 112),
+        actor("fault", "OS 缺页处理", "选择页框、调页并修复页表状态", "decision", 246, 300, 180, 148),
         actor("disk", "外存交换区 / 文件", "保存未驻留页面", "memory", 30, 454, 206, 112, true)
       ],
       links: [
@@ -304,11 +304,11 @@
       question: "一次 P 或 V 操作会怎样改变资源计数、队列和进程状态？",
       knowledgeCardIds: ["OS-K96", "OS-K97", "OS-K222", "OS-K223"],
       actors: [
-        actor("p1", "当前进程", "本次调用 P(S) 或 V(S) 的进程", "state", 40, 80, 170, 92),
+        actor("p1", "当前进程", "本次调用 P(S) 或 V(S) 的进程", "state", 40, 64, 170, 124),
         actor("sem", "记录型信号量 S", "value 表示可用许可或等待关系", "card", 310, 58, 224, 126),
         actor("queue", "S 的等待队列", "保存因该信号量阻塞的进程", "queue", 650, 66, 250, 116),
         actor("ready", "就绪队列", "被唤醒进程先回到这里", "queue", 804, 334, 248, 116),
-        actor("resource", "临界资源 / 前驱条件", "许可对应的资源或同步事件", "diamond", 330, 334, 220, 126),
+        actor("resource", "临界资源 / 前驱条件", "许可对应的资源或同步事件", "decision", 330, 334, 220, 126),
         actor("cpu", "CPU 调度", "从就绪队列选择进程运行", "card", 52, 346, 188, 108, true)
       ],
       links: [
@@ -353,13 +353,13 @@
       question: "进程为什么转换状态，调度与上下文切换分别做什么？",
       knowledgeCardIds: ["OS-K68", "OS-K70", "OS-K82", "OS-K85", "OS-K114", "OS-K410", "OS-K417"],
       actors: [
-        actor("new", "创建态", "正在建立 PCB 和初始资源", "state", 34, 62, 150, 86),
+        actor("new", "创建态", "正在建立 PCB 和初始资源", "state", 34, 48, 150, 114),
         actor("ready", "就绪队列", "具备运行条件但等待 CPU", "queue", 250, 46, 250, 112),
         actor("cpu", "运行态 / CPU", "当前占用处理机执行", "card", 590, 48, 212, 112),
         actor("blocked", "阻塞队列", "等待 I/O、信号量或其他事件", "queue", 780, 298, 252, 118),
         actor("pcb", "PCB / CPU 现场", "保存 PC、寄存器、状态和调度信息", "table", 432, 310, 242, 132),
-        actor("exit", "终止态", "等待回收剩余信息和资源", "state", 894, 58, 160, 88),
-        actor("event", "事件完成", "中断处理或内核事件使等待条件满足", "diamond", 70, 340, 190, 118)
+        actor("exit", "终止态", "等待回收剩余信息和资源", "state", 894, 44, 160, 116),
+        actor("event", "事件完成", "中断处理或内核事件使等待条件满足", "decision", 70, 340, 190, 118)
       ],
       links: [
         link("new", "ready", "接纳", "state"),
@@ -414,7 +414,7 @@
         actor("ex", "EX 执行", "ALU 运算或形成地址", "pipeline", 470, 112, 170, 260),
         actor("mem", "MEM 访存", "访问数据存储层次", "pipeline", 688, 112, 170, 260),
         actor("wb", "WB 写回", "写回寄存器组", "pipeline", 906, 112, 170, 260),
-        actor("hazard", "冒险检测 / 转发单元", "决定停顿、旁路或清空", "diamond", 430, 444, 250, 118)
+        actor("hazard", "冒险检测 / 转发单元", "决定停顿、旁路或清空", "decision", 430, 444, 250, 118)
       ],
       links: [
         link("if", "id", "IF/ID", "data"),
@@ -584,7 +584,7 @@
         actor("cpu", "CPU", "设置控制信息、查询或处理中断", "card", 278, 44, 200, 126),
         actor("interface", "I/O 接口 / 控制器", "保存命令、状态并连接设备", "card", 566, 44, 226, 126),
         actor("device", "I/O 设备", "执行实际输入或输出", "device", 866, 54, 190, 112),
-        actor("dma", "DMA 控制器", "取得总线后在设备与主存间成块传送", "diamond", 570, 326, 226, 132),
+        actor("dma", "DMA 控制器", "取得总线后在设备与主存间成块传送", "decision", 570, 326, 226, 132),
         actor("memory", "主存缓冲区", "接收或提供 I/O 数据块", "memory", 860, 336, 194, 126),
         actor("blocked", "设备等待队列", "保存等待该 I/O 事件的进程", "queue", 230, 336, 250, 118)
       ],
@@ -639,7 +639,7 @@
       knowledgeCardIds: ["OS-K105", "OS-K109", "OS-K110", "OS-K111", "OS-K112"],
       actors: [
         actor("dead-process", "进程 / 请求向量", "提出 Request，并持有已分配资源", "state", 34, 54, 206, 112),
-        actor("dead-banker", "银行家检查器", "检查 Request≤Need 与 Request≤Available", "diamond", 430, 42, 224, 138),
+        actor("dead-banker", "银行家检查器", "检查 Request≤Need 与 Request≤Available", "decision", 430, 42, 224, 138),
         actor("dead-safe", "安全性算法", "寻找可完成进程并扩充 Work", "card", 850, 54, 218, 114),
         actor("dead-graph", "资源分配图", "请求边、分配边与等待环", "graph", 34, 344, 228, 126),
         actor("dead-available", "Available", "系统当前可立即分配的资源向量", "table", 300, 350, 190, 124),
@@ -1354,13 +1354,13 @@
       question: "两类VMM分别位于哪里，客户系统的敏感操作怎样被截获和安全执行？",
       knowledgeCardIds: ["OS-K60", "OS-K192", "OS-K193", "CO-K013"],
       actors: [
-        actor("vm-app", "客户应用", "运行在客户操作系统提供的环境中", "state", 36, 62, 184, 108),
-        actor("vm-guest", "客户操作系统", "管理虚拟CPU、虚拟内存和虚拟设备", "memory", 274, 48, 210, 130),
-        actor("vm-trap", "敏感操作处理", "陷入、模拟或硬件辅助执行", "diamond", 534, 54, 190, 118),
+        actor("vm-app", "客户应用", "在客户系统中运行", "state", 36, 59, 184, 108),
+        actor("vm-guest", "客户操作系统", "管理虚拟 CPU、内存和设备", "memory", 274, 48, 210, 130),
+        actor("vm-trap", "敏感操作处理", "陷入·模拟·硬件辅助", "diamond", 513, 43, 232, 140),
         actor("vm-vmm1", "第一类 VMM", "直接位于硬件之上分配资源", "card", 822, 20, 202, 128),
-        actor("vm-hw", "真实硬件", "物理CPU、主存和I/O设备", "device", 824, 210, 222, 126),
-        actor("vm-vmm2", "第二类 VMM", "作为宿主系统上的应用运行", "card", 532, 410, 208, 126),
-        actor("vm-host", "宿主操作系统", "为第二类VMM提供进程与驱动服务", "memory", 814, 409, 216, 128)
+        actor("vm-hw", "真实硬件", "物理 CPU、主存和 I/O 设备", "device", 812, 210, 222, 126),
+        actor("vm-vmm2", "第二类 VMM", "作为宿主系统上的应用运行", "card", 525, 381, 208, 126),
+        actor("vm-host", "宿主操作系统", "提供进程与驱动服务", "memory", 815, 380, 216, 128)
       ],
       links: [
         link("vm-app", "vm-guest", "系统调用与虚拟设备访问", "control"),
@@ -2221,6 +2221,60 @@
     return compact;
   }
 
+  function actorCornerRadius(actor) {
+    return actor.shape === "pipeline" ? 14 : 18;
+  }
+
+  const DECISION_TAPER = 0.23;
+
+  function actorCrossSection(actor, fixed, horizontal = true) {
+    const start = horizontal ? actor.x : actor.y;
+    const width = horizontal ? actor.w : actor.h;
+    const depth = horizontal ? actor.h : actor.w;
+    const offset = Math.max(0, Math.min(depth, fixed - (horizontal ? actor.y : actor.x)));
+    const relativeDistance = Math.abs(2 * offset / depth - 1);
+    if (actor.shape === "file") {
+      return horizontal
+        ? [start, start + width - Math.max(0, 34 - offset)]
+        : [start + Math.max(0, 34 - (depth - offset)), start + width];
+    }
+    let inset;
+    if (actor.shape === "decision") {
+      inset = horizontal
+        ? width / 2 * Math.max(0, 1 - Math.min(offset, depth - offset) / (depth * DECISION_TAPER))
+        : width * DECISION_TAPER * relativeDistance;
+    } else if (actor.shape === "diamond") {
+      inset = width * relativeDistance / 2;
+    } else if (actor.shape === "state") {
+      inset = width * (1 - Math.sqrt(1 - relativeDistance ** 2)) / 2;
+    } else {
+      const radius = actorCornerRadius(actor);
+      const corner = Math.max(0, radius - Math.min(offset, depth - offset));
+      inset = radius - Math.sqrt(radius ** 2 - corner ** 2);
+    }
+    return [start + inset, start + width - inset];
+  }
+
+  function outlinePort(actor, point, neighbor) {
+    const horizontal = point.y === neighbor.y;
+    const fixed = horizontal ? point.y : point.x;
+    const span = actorCrossSection(actor, fixed, horizontal);
+    const forward = horizontal ? neighbor.x > point.x : neighbor.y > point.y;
+    const side = span[forward ? 1 : 0];
+    return horizontal ? { x: side, y: fixed } : { x: fixed, y: side };
+  }
+
+  function attachRouteToOutline(route, source, target) {
+    const points = [...route.points];
+    points[0] = outlinePort(source, route.points[0], route.points[1]);
+    points[points.length - 1] = outlinePort(target, route.points.at(-1), route.points.at(-2));
+    return {
+      ...route,
+      points,
+      d: points.map((point, index) => `${index ? "L" : "M"} ${point.x} ${point.y}`).join(" ")
+    };
+  }
+
   function routeSegmentCrosses(leftFrom, leftTo, rightFrom, rightTo) {
     const leftVertical = leftFrom.x === leftTo.x;
     const rightVertical = rightFrom.x === rightTo.x;
@@ -2474,9 +2528,13 @@
         `${left.source}:${left.target}`.localeCompare(`${right.source}:${right.target}`)
       )
     ];
-    return candidateOrders
+    const routes = candidateOrders
       .map(createRoutes)
       .sort((left, right) => routeSetCost(left) - routeSetCost(right))[0] || new Map();
+    for (const [key, route] of routes) {
+      routes.set(key, attachRouteToOutline(route, actorById.get(route.item.source), actorById.get(route.item.target)));
+    }
+    return routes;
   }
 
   function rectsOverlap(a, b, padding = 0) {
@@ -2761,47 +2819,92 @@
       total + (/[\u2e80-\u9fff\uff00-\uffef]/.test(character) ? 1 : character === " " ? 0.35 : 0.58), 0);
   }
 
-  function splitTextLines(value, maxUnits, maxLines = 2) {
-    const source = String(value || "");
-    const tokens = source.match(/[A-Za-z0-9]+(?:[._+:/-][A-Za-z0-9]+)*|\s+|./gu) || [];
+  function actorTextWidth(value, size) {
+    return size * [...value].reduce((width, character) => width + (
+      /[^\u0000-\u00ff]/u.test(character) ? 1 :
+        /[MWmw]/.test(character) ? 0.84 : /[A-Z]/.test(character) ? 0.66 :
+          character === " " ? 0.35 : 0.58
+    ), 0);
+  }
+
+  function textRoom(item, top, bottom) {
+    const center = item.x + item.w / 2;
+    const [topLeft, topRight] = actorCrossSection(item, top);
+    const [bottomLeft, bottomRight] = actorCrossSection(item, bottom);
+    return 2 * Math.min(center - topLeft, topRight - center, center - bottomLeft, bottomRight - center) - 12;
+  }
+
+  function fitActorLines(value, baselines, item, fontSize) {
+    const tokens = value.match(/[A-Za-z0-9]+(?:[._+:/-][A-Za-z0-9]+)*|\s+|./gu) || [];
     const lines = [];
-    let current = "";
-    let truncated = false;
-    for (const token of tokens) {
-      const nextToken = /^\s+$/.test(token) ? (current ? " " : "") : token;
-      if (current && textUnits(current + nextToken) > maxUnits) {
-        lines.push(current.trim());
-        current = /^\s+$/.test(token) ? "" : token;
-        if (lines.length === maxLines) {
-          truncated = true;
-          break;
-        }
-      } else if (!current && textUnits(nextToken) > maxUnits) {
-        for (const character of [...nextToken]) {
-          if (current && textUnits(current + character) > maxUnits) {
-            lines.push(current.trim());
-            current = character;
-            if (lines.length === maxLines) {
-              truncated = true;
-              break;
-            }
-          } else {
-            current += character;
-          }
-        }
-        if (truncated) break;
-      } else {
-        current += nextToken;
+    let index = 0;
+    for (const y of baselines) {
+      const room = textRoom(item, y - fontSize * 0.92, y + fontSize * 0.23);
+      let line = "";
+      while (index < tokens.length) {
+        const next = (line + tokens[index]).trimEnd();
+        if (actorTextWidth(next, fontSize) > room) break;
+        line += tokens[index++];
       }
+      if (!line.trim()) return null;
+      lines.push(line.trim());
     }
-    if (lines.length < maxLines && current.trim()) lines.push(current.trim());
-    const consumed = lines.join("").replace(/\s/g, "").length;
-    const original = source.replace(/\s/g, "");
-    if ((truncated || consumed < original.length) && lines.length) {
-      const last = lines.length - 1;
-      lines[last] = `${lines[last].replace(/[.…]?$/, "")}…`;
+    return index === tokens.length ? lines : null;
+  }
+
+  const actorTextLayouts = new WeakMap();
+
+  function actorTextLayout(scene, item) {
+    if (actorTextLayouts.has(item)) return actorTextLayouts.get(item);
+    // Reserve space for the widest status so the title and summary stay still
+    // as the learner steps through a scene.
+    const stateText = scene.steps.map(step => step.state?.[item.id] || "").reduce((longest, value) =>
+      actorTextWidth(value, 12) > actorTextWidth(longest, 12) ? value : longest, "");
+    const titleSize = item.shape === "pipeline" ? 21 : 22;
+    const statusWidth = Math.max(34, actorTextWidth(stateText, 12) + 16);
+    const detailTop = {
+      memory: item.h - 38,
+      table: item.h - 30,
+      queue: item.h - 36,
+      device: item.h - 28,
+      pipeline: 78
+    }[item.shape] ?? item.h;
+
+    function fit(titleCount, roleCount, bottom, showDetails) {
+      const titleHeight = 25 + (titleCount - 1) * 24;
+      const roleHeight = roleCount ? 20 + (roleCount - 1) * 17 : 0;
+      const height = titleHeight + roleHeight + (stateText ? 24 : 0);
+      const lastTop = bottom - height - 3;
+      const idealTop = (bottom - height) / 2;
+      const tops = [];
+      for (let top = 4; top <= lastTop; top++) tops.push(top);
+      tops.sort((a, b) => Math.abs(a - idealTop) - Math.abs(b - idealTop));
+      for (const top of tops) {
+        const titleY = item.y + top + 20;
+        const roleY = item.y + top + titleHeight + 14;
+        const statusY = item.y + top + titleHeight + roleHeight + 4;
+        if (stateText && statusWidth > textRoom(item, statusY, statusY + 19)) continue;
+        const title = fitActorLines(item.label, Array.from({ length: titleCount }, (_, i) => titleY + i * 24), item, titleSize);
+        if (!title) continue;
+        const role = fitActorLines(item.role, Array.from({ length: roleCount }, (_, i) => roleY + i * 17), item, 14);
+        if (roleCount && !role) continue;
+        return { title, titleY, role, roleY, statusY, showDetails };
+      }
+      return null;
     }
-    return lines.length ? lines : [""];
+
+    const findLayout = () => {
+      for (const roleCount of [1, 2, 3]) {
+        for (const titleCount of [1, 2, 3]) {
+          const layout = fit(titleCount, roleCount, detailTop, true) || fit(titleCount, roleCount, item.h, false);
+          if (layout) return layout;
+        }
+      }
+      return fit(1, 0, item.h, false) || fit(2, 0, item.h, false) || fit(3, 0, item.h, false);
+    };
+    const layout = findLayout();
+    actorTextLayouts.set(item, layout);
+    return layout;
   }
 
   function appendTextLines(textNode, lines, x, firstY, lineHeight) {
@@ -2812,14 +2915,19 @@
     });
   }
 
-  function shapeMarkup(group, item) {
+  function shapeMarkup(group, item, showDetails) {
     const { x, y, w, h, shape } = item;
     if (shape === "state") {
       group.append(svgElement("ellipse", { cx: x + w / 2, cy: y + h / 2, rx: w / 2, ry: h / 2, class: "process-actor-shape" }));
       return;
     }
-    if (shape === "diamond") {
-      group.append(svgElement("path", { d: `M ${x + w / 2} ${y} L ${x + w} ${y + h / 2} L ${x + w / 2} ${y + h} L ${x} ${y + h / 2} Z`, class: "process-actor-shape" }));
+    if (shape === "diamond" || shape === "decision") {
+      const taper = h * (shape === "decision" ? DECISION_TAPER : 0.5);
+      const points = [
+        [x + w / 2, y], [x + w, y + taper], [x + w, y + h - taper],
+        [x + w / 2, y + h], [x, y + h - taper], [x, y + taper]
+      ];
+      group.append(svgElement("polygon", { points: points.map(point => point.join(",")).join(" "), class: "process-actor-shape" }));
       return;
     }
     if (shape === "file") {
@@ -2827,15 +2935,16 @@
       return;
     }
     if (shape === "device") {
-      group.append(svgElement("rect", { x, y: y + 10, width: w, height: h - 20, rx: 18, class: "process-actor-shape" }));
-      group.append(svgElement("path", { d: `M ${x + 28} ${y + h - 28} H ${x + w - 28}`, class: "process-actor-detail" }));
+      group.append(svgElement("rect", { x, y, width: w, height: h, rx: 18, class: "process-actor-shape" }));
+      if (showDetails) group.append(svgElement("path", { d: `M ${x + 28} ${y + h - 28} H ${x + w - 28}`, class: "process-actor-detail" }));
       return;
     }
-    const radius = shape === "pipeline" ? 14 : 18;
+    const radius = actorCornerRadius(item);
     if (shape === "memory") {
       group.append(svgElement("rect", { x: x + 8, y: y + 8, width: w, height: h, rx: radius, class: "process-actor-back" }));
     }
     group.append(svgElement("rect", { x, y, width: w, height: h, rx: radius, class: "process-actor-shape" }));
+    if (!showDetails) return;
     if (shape === "memory") {
       group.append(svgElement("path", { d: `M ${x + 22} ${y + h - 24} H ${x + w - 22} M ${x + 22} ${y + h - 38} H ${x + w - 22}`, class: "process-actor-detail" }));
     }
@@ -2855,7 +2964,7 @@
     }
   }
 
-  function drawActor(svg, item, active, stateText, inContext = false) {
+  function drawActor(svg, item, active, stateText, layout, inContext = false) {
     const context = item.context || inContext;
     const group = svgElement("g", {
       class: `process-actor shape-${item.shape}${active ? " is-active" : ""}${context ? " is-context" : ""}${!active && !context ? " is-distant" : ""}`,
@@ -2864,31 +2973,26 @@
       role: "button",
       "aria-label": `${item.label}：${item.role}`
     });
-    shapeMarkup(group, item);
+    shapeMarkup(group, item, layout?.showDetails);
+    const tooltip = svgElement("title");
+    tooltip.textContent = `${item.label}：${item.role}${stateText ? `。${stateText}` : ""}`;
+    group.append(tooltip);
     const centerX = item.x + item.w / 2;
-    const titleLineCount = item.h >= 110 ? 2 : 1;
-    const titleLines = splitTextLines(item.label, Math.max(6, (item.w - 30) / 21), titleLineCount);
-    const titleStart = item.y + (titleLines.length > 1 ? 28 : 36);
-    const label = svgElement("text", { x: centerX, y: titleStart, class: "process-actor-title", "text-anchor": "middle" });
-    appendTextLines(label, titleLines, centerX, titleStart, 24);
-    group.append(label);
-    const roleStart = titleStart + (titleLines.length - 1) * 24 + 27;
-    const reservedBottom = stateText
-      ? 52
-      : ["memory", "table", "queue", "pipeline", "device"].includes(item.shape) ? 54 : 13;
-    const roleBottom = item.y + item.h - reservedBottom;
-    const roleLineCount = Math.max(0, Math.min(2, Math.floor((roleBottom - roleStart) / 18) + 1));
-    if (roleLineCount > 0) {
-      const roleLines = splitTextLines(item.role, Math.max(8, (item.w - 32) / 14), roleLineCount);
-      const role = svgElement("text", { x: centerX, y: roleStart, class: "process-actor-role", "text-anchor": "middle" });
-      appendTextLines(role, roleLines, centerX, roleStart, 18);
+    if (layout?.title) {
+      const title = svgElement("text", { x: centerX, y: layout.titleY, class: "process-actor-title", "text-anchor": "middle" });
+      appendTextLines(title, layout.title, centerX, layout.titleY, 24);
+      group.append(title);
+    }
+    if (layout?.role) {
+      const role = svgElement("text", { x: centerX, y: layout.roleY, class: "process-actor-role", "text-anchor": "middle" });
+      appendTextLines(role, layout.role, centerX, layout.roleY, 17);
       group.append(role);
     }
-    if (stateText) {
+    if (stateText && layout) {
       const badge = svgElement("g", { class: "process-state-badge" });
-      const width = Math.min(item.w - 20, Math.max(64, stateText.length * 15 + 24));
-      badge.append(svgElement("rect", { x: centerX - width / 2, y: item.y + item.h - 30, width, height: 24, rx: 12 }));
-      const text = svgElement("text", { x: centerX, y: item.y + item.h - 13, "text-anchor": "middle" });
+      const width = Math.max(34, actorTextWidth(stateText, 12) + 16);
+      badge.append(svgElement("rect", { x: centerX - width / 2, y: layout.statusY, width, height: 19, rx: 9 }));
+      const text = svgElement("text", { x: centerX, y: layout.statusY + 14, "text-anchor": "middle" });
       text.textContent = stateText;
       badge.append(text);
       group.append(badge);
@@ -3022,6 +3126,7 @@
       item,
       layout.activeActorIds.has(item.id),
       current.state?.[item.id] || "",
+      actorTextLayout(scene, item),
       layout.contextActorIds.has(item.id)
     ));
     layout.labels.forEach(item => drawEdgeLabel(svg, item));
@@ -3366,6 +3471,8 @@
     buildSceneRoutes,
     edgeLabelLayout,
     layoutSceneStep,
+    actorCrossSection,
+    actorTextLayout,
     mount,
     setScene,
     pause: stopPlayback

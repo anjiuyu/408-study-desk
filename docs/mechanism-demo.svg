@@ -1,0 +1,344 @@
+<svg viewBox="-6 -22 1213.09 572" role="img" aria-label="第一类与第二类虚拟机管理程序，当前为第二类VMM依赖宿主操作系统" xmlns="http://www.w3.org/2000/svg" width="1213.09" height="572" style="--process-context-actor-opacity:0.64;--process-context-edge-opacity:0.24;--process-related-edge-opacity:0.72;--process-active-opacity:1;--process-context-edge-width:2;--process-active-edge-width:4.25">
+  <defs>
+    <marker id="process-arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-muted"/>
+    </marker>
+    <marker id="process-arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-data"/>
+    </marker>
+    <marker id="process-arrow-control" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-control"/>
+    </marker>
+    <marker id="process-arrow-block" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-block"/>
+    </marker>
+    <marker id="process-arrow-status" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-status"/>
+    </marker>
+    <marker id="process-arrow-state" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-state"/>
+    </marker>
+    <marker id="process-arrow-address" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-address"/>
+    </marker>
+    <marker id="process-arrow-lookup" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-lookup"/>
+    </marker>
+    <marker id="process-arrow-feedback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" class="process-arrow-feedback"/>
+    </marker>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#428288" stroke-opacity=".14"/>
+    </pattern>
+  </defs>
+  <title>第一类与第二类虚拟机管理程序，当前为第二类VMM依赖宿主操作系统</title>
+  <style>
+svg { font-family: system-ui, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif; }
+.process-actor {
+  cursor: pointer;
+  opacity: .72;
+  transition: opacity .18s ease, filter .18s ease;
+}
+.process-actor.is-active,
+.process-actor.is-selected {
+  opacity: var(--process-active-opacity, 1);
+  filter: drop-shadow(0 0 8px rgba(91, 226, 211, .28));
+}
+.process-actor.is-context {
+  opacity: var(--process-context-actor-opacity, .64);
+}
+.process-actor.is-context.is-active,
+.process-actor.is-context.is-selected {
+  opacity: var(--process-active-opacity, 1);
+}
+.process-actor.is-distant {
+  opacity: .34;
+}
+.process-actor.is-distant.is-active,
+.process-actor.is-distant.is-selected {
+  opacity: .86;
+}
+.process-actor-shape {
+  fill: #173236;
+  stroke: #638086;
+  stroke-width: 2;
+}
+.process-actor-back {
+  fill: #0b2226;
+  stroke: #36575d;
+  stroke-width: 1.5;
+}
+.process-actor.is-active .process-actor-shape,
+.process-actor.is-selected .process-actor-shape {
+  fill: #20504c;
+  stroke: #75eadc;
+  stroke-width: 3;
+}
+.process-actor.is-selected .process-actor-shape {
+  stroke: #fff4a5;
+}
+.process-actor-detail,
+.process-queue-cell {
+  fill: none;
+  stroke: #5f7d82;
+  stroke-width: 1.4;
+}
+.process-queue-cell {
+  fill: #10282c;
+}
+.process-actor-title {
+  fill: #f4fbfb;
+  font-size: 22px;
+  font-weight: 900;
+}
+.process-actor-role {
+  fill: #bfd0d2;
+  font-size: 14px;
+}
+.shape-pipeline .process-actor-title {
+  font-size: 21px;
+}
+.process-state-badge rect {
+  fill: #d8fff9;
+  stroke: #65d7ca;
+}
+.process-state-badge text {
+  fill: #0b4b46;
+  font-size: 12px;
+  font-weight: 900;
+}
+.process-edge-group {
+  opacity: var(--process-context-edge-opacity, .24);
+}
+.process-edge-group.is-active {
+  opacity: var(--process-active-opacity, 1);
+}
+.process-edge-group.is-context.is-related {
+  opacity: var(--process-related-edge-opacity, .72);
+}
+.process-edge {
+  fill: none;
+  stroke: #6b8489;
+  stroke-width: var(--process-context-edge-width, 2);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.process-edge-group.is-active .process-edge {
+  stroke: #67e0d3;
+  stroke-width: var(--process-active-edge-width, 4.25);
+}
+.process-edge-group.is-context.is-related .process-edge {
+  stroke-width: 2.5;
+}
+.process-edge-group.is-context.kind-control .process-edge,
+.process-edge-group.is-context.kind-block .process-edge {
+  stroke: #9b6964;
+  stroke-dasharray: 8 8;
+}
+.process-edge-group.is-context.kind-status .process-edge,
+.process-edge-group.is-context.kind-state .process-edge {
+  stroke: #766d93;
+  stroke-dasharray: 3 5;
+}
+.process-edge-group.is-context.kind-address .process-edge,
+.process-edge-group.is-context.kind-lookup .process-edge {
+  stroke: #9a885e;
+}
+.process-edge-group.is-context.kind-feedback .process-edge {
+  stroke: #6d789b;
+  stroke-dasharray: 3 6;
+}
+.process-edge-group.kind-control.is-active .process-edge,
+.process-edge-group.kind-block.is-active .process-edge {
+  stroke: #ff7d6e;
+  stroke-width: 3.25;
+  stroke-dasharray: 9 7;
+}
+.process-edge-group.kind-status.is-active .process-edge,
+.process-edge-group.kind-state.is-active .process-edge {
+  stroke: #a58cf1;
+  stroke-width: 3.1;
+}
+.process-edge-group.kind-address.is-active .process-edge,
+.process-edge-group.kind-lookup.is-active .process-edge {
+  stroke: #f2c14e;
+  stroke-width: 3.75;
+}
+.process-edge-group.kind-feedback.is-active .process-edge {
+  stroke: #8ea3ff;
+  stroke-width: 3.1;
+}
+.process-edge-label rect {
+  fill: rgba(7, 25, 28, .94);
+  stroke: #5f858a;
+}
+.process-edge-label {
+  pointer-events: none;
+}
+.process-edge-label text {
+  fill: #f3fbfb;
+  font-size: 13px;
+  font-weight: 800;
+}
+.process-label-leader {
+  stroke: #6f9297;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 3;
+  opacity: .75;
+}
+.process-edge-label.is-compact rect {
+  fill: rgba(12, 39, 42, .98);
+  stroke: #79d9ce;
+}
+.process-edge-label.is-compact text {
+  font-size: 12px;
+}
+.process-arrow-active,
+.process-arrow-data {
+  fill: #67e0d3;
+}
+.process-arrow-control,
+.process-arrow-block {
+  fill: #ff7d6e;
+}
+.process-arrow-status,
+.process-arrow-state {
+  fill: #a58cf1;
+}
+.process-arrow-address,
+.process-arrow-lookup {
+  fill: #f2c14e;
+}
+.process-arrow-feedback {
+  fill: #8ea3ff;
+}
+.process-arrow-muted {
+  fill: #6b8489;
+}
+.process-actor {
+    transition: none;
+  }
+</style>
+  <rect x="-6" y="-22" width="1213.09" height="572" fill="#07191c"/>
+  <rect x="-6" y="-22" width="1213.09" height="572" fill="url(#grid)"/>
+  <g class="process-edge-group kind-control is-context">
+    <title>控制：系统调用与虚拟设备访问</title>
+    <path d="M 220 113 L 274 113" class="process-edge" marker-end="url(#process-arrow-muted)"/>
+  </g>
+  <g class="process-edge-group kind-control is-context">
+    <title>控制：敏感指令</title>
+    <path d="M 484 113 L 513 113" class="process-edge" marker-end="url(#process-arrow-muted)"/>
+  </g>
+  <g class="process-edge-group kind-control is-context">
+    <title>控制：第一类处理路径</title>
+    <path d="M 723.4571428571428 100 L 765.5 100 L 765.5 71 L 822 71" class="process-edge" marker-end="url(#process-arrow-muted)"/>
+  </g>
+  <g class="process-edge-group kind-control is-context">
+    <title>控制：直接调度物理资源</title>
+    <path d="M 923 148 L 923 210" class="process-edge" marker-end="url(#process-arrow-muted)"/>
+  </g>
+  <g class="process-edge-group kind-control is-active">
+    <title>控制：虚拟化请求</title>
+    <path d="M 629 183 L 629 381" class="process-edge" marker-end="url(#process-arrow-control)"/>
+  </g>
+  <g class="process-edge-group kind-io is-active">
+    <title>I/O：宿主系统调用</title>
+    <path d="M 733 444 L 815 444" class="process-edge" marker-end="url(#process-arrow-data)"/>
+  </g>
+  <g class="process-edge-group kind-io is-active">
+    <title>I/O：宿主驱动请求</title>
+    <path d="M 923 380 L 923 336" class="process-edge" marker-end="url(#process-arrow-data)"/>
+  </g>
+  <g class="process-actor shape-state is-context" aria-label="客户应用：在客户系统中运行">
+    <ellipse cx="128" cy="113" rx="92" ry="54" class="process-actor-shape"/>
+    <title>客户应用：在客户系统中运行</title>
+    <text x="128" y="110" class="process-actor-title" text-anchor="middle">
+      <tspan x="128" y="110">客户应用</tspan>
+    </text>
+    <text x="128" y="129" class="process-actor-role" text-anchor="middle">
+      <tspan x="128" y="129">在客户系统中运行</tspan>
+    </text>
+  </g>
+  <g class="process-actor shape-memory is-context" aria-label="客户操作系统：管理虚拟 CPU、内存和设备">
+    <rect x="282" y="56" width="210" height="130" rx="18" class="process-actor-back"/>
+    <rect x="274" y="48" width="210" height="130" rx="18" class="process-actor-shape"/>
+    <path d="M 296 154 H 462 M 296 140 H 462" class="process-actor-detail"/>
+    <title>客户操作系统：管理虚拟 CPU、内存和设备</title>
+    <text x="379" y="91" class="process-actor-title" text-anchor="middle">
+      <tspan x="379" y="91">客户操作系统</tspan>
+    </text>
+    <text x="379" y="110" class="process-actor-role" text-anchor="middle">
+      <tspan x="379" y="110">管理虚拟 CPU、内存和设备</tspan>
+    </text>
+  </g>
+  <g class="process-actor shape-diamond is-active" aria-label="敏感操作处理：陷入·模拟·硬件辅助">
+    <polygon points="629,43 745,113 745,113 629,183 513,113 513,113" class="process-actor-shape"/>
+    <title>敏感操作处理：陷入·模拟·硬件辅助</title>
+    <text x="629" y="110" class="process-actor-title" text-anchor="middle">
+      <tspan x="629" y="110">敏感操作处理</tspan>
+    </text>
+    <text x="629" y="129" class="process-actor-role" text-anchor="middle">
+      <tspan x="629" y="129">陷入·模拟·硬件辅助</tspan>
+    </text>
+  </g>
+  <g class="process-actor shape-card is-context" aria-label="第一类 VMM：直接位于硬件之上分配资源">
+    <rect x="822" y="20" width="202" height="128" rx="18" class="process-actor-shape"/>
+    <title>第一类 VMM：直接位于硬件之上分配资源</title>
+    <text x="923" y="81" class="process-actor-title" text-anchor="middle">
+      <tspan x="923" y="81">第一类 VMM</tspan>
+    </text>
+    <text x="923" y="100" class="process-actor-role" text-anchor="middle">
+      <tspan x="923" y="100">直接位于硬件之上分配资源</tspan>
+    </text>
+  </g>
+  <g class="process-actor shape-device is-active" aria-label="真实硬件：物理 CPU、主存和 I/O 设备">
+    <rect x="812" y="210" width="222" height="126" rx="18" class="process-actor-shape"/>
+    <path d="M 840 308 H 1006" class="process-actor-detail"/>
+    <title>真实硬件：物理 CPU、主存和 I/O 设备</title>
+    <text x="923" y="256" class="process-actor-title" text-anchor="middle">
+      <tspan x="923" y="256">真实硬件</tspan>
+    </text>
+    <text x="923" y="275" class="process-actor-role" text-anchor="middle">
+      <tspan x="923" y="275">物理 CPU、主存和 I/O 设备</tspan>
+    </text>
+  </g>
+  <g class="process-actor shape-card is-active" aria-label="第二类 VMM：作为宿主系统上的应用运行">
+    <rect x="525" y="381" width="208" height="126" rx="18" class="process-actor-shape"/>
+    <title>第二类 VMM：作为宿主系统上的应用运行</title>
+    <text x="629" y="441" class="process-actor-title" text-anchor="middle">
+      <tspan x="629" y="441">第二类 VMM</tspan>
+    </text>
+    <text x="629" y="460" class="process-actor-role" text-anchor="middle">
+      <tspan x="629" y="460">作为宿主系统上的应用运行</tspan>
+    </text>
+  </g>
+  <g class="process-actor shape-memory is-active" aria-label="宿主操作系统：提供进程与驱动服务">
+    <rect x="823" y="388" width="216" height="128" rx="18" class="process-actor-back"/>
+    <rect x="815" y="380" width="216" height="128" rx="18" class="process-actor-shape"/>
+    <path d="M 837 484 H 1009 M 837 470 H 1009" class="process-actor-detail"/>
+    <title>宿主操作系统：提供进程与驱动服务</title>
+    <text x="923" y="422" class="process-actor-title" text-anchor="middle">
+      <tspan x="923" y="422">宿主操作系统</tspan>
+    </text>
+    <text x="923" y="441" class="process-actor-role" text-anchor="middle">
+      <tspan x="923" y="441">提供进程与驱动服务</tspan>
+    </text>
+  </g>
+  <g class="process-edge-label kind-control">
+    <title>⑤ 虚拟化请求</title>
+    <rect x="641" y="264" width="97.09" height="28" rx="8"/>
+    <text x="689.545" y="284" text-anchor="middle">⑤ 虚拟化请求</text>
+  </g>
+  <g class="process-edge-label kind-io is-callout">
+    <title>⑥ 宿主系统调用</title>
+    <line x1="757.6" y1="380" x2="757.6" y2="444" class="process-label-leader"/>
+    <rect x="711.7850000000001" y="348" width="91.63" height="28" rx="8"/>
+    <text x="757.6" y="368" text-anchor="middle">⑥ 宿主系统…</text>
+  </g>
+  <g class="process-edge-label kind-io is-callout">
+    <title>⑦ 宿主驱动请求</title>
+    <line x1="1055" y1="358" x2="923" y2="358" class="process-label-leader"/>
+    <rect x="1055" y="340" width="110.09" height="28" rx="8"/>
+    <text x="1110.045" y="360" text-anchor="middle">⑦ 宿主驱动请求</text>
+  </g>
+</svg>
