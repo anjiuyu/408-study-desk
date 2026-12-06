@@ -1,0 +1,56 @@
+/* Learning surfaces: reduce navigation height while retaining readable content. */
+:root{--panel:var(--card);--page-inset:clamp(20px,3vw,44px)}
+.hero{max-width:1600px;margin:auto;padding:1.25rem var(--page-inset) 1rem;align-items:center;gap:1.5rem}
+.hero h1{font-size:2rem;line-height:1.2}
+.hero .eyebrow{margin-bottom:.3rem;font-size:.75rem}
+.hero .subtitle{margin-top:.4rem;font-size:.92rem;line-height:1.6}
+.hero-actions{flex:0 1 auto;min-width:0;gap:.45rem}
+.hero-actions button{font-size:.86rem;padding:.6rem .75rem}
+.tabs{padding-inline:var(--page-inset)}
+.tab{padding:.75rem .85rem;font-size:.9rem}
+main{max-width:1600px;padding:1rem var(--page-inset) 4rem}
+.global-search-shell{max-width:1600px;margin-top:.7rem;padding-inline:var(--page-inset)}
+.global-search-bar{padding:.35rem .65rem;border-radius:12px;box-shadow:0 3px 12px rgba(35,42,45,.04)}
+.global-search-panel{left:var(--page-inset);right:var(--page-inset)}
+#libraryView .stats{gap:0;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:.8rem;overflow:hidden}
+#libraryView .stats div{display:flex;align-items:baseline;gap:.65rem;padding:.75rem 1rem;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none;background:transparent;flex-wrap:wrap}
+#libraryView .stats div:last-child{border-right:0}
+#libraryView .stats strong{font-size:1.5rem;line-height:1.2;font-variant-numeric:tabular-nums}
+#libraryView .stats span{font-size:.8rem}
+.toolbar.library-toolbar{display:block;padding:.85rem 1rem;background:#eeece4;border:1px solid var(--line);border-radius:12px}
+.library-primary-filters{display:grid;grid-template-columns:minmax(220px,2.2fr) repeat(3,minmax(120px,1fr));gap:.75rem}
+.library-primary-filters .search{grid-column:auto}
+.library-extra-filters{margin-top:.8rem;border-top:1px solid #d6d2c7;padding-top:.6rem}
+.library-extra-filters summary{cursor:pointer;font-size:.85rem;color:var(--ink);line-height:1.7}
+#libraryFilterSummary{margin-left:.65rem;font-size:.8rem;color:var(--accent);overflow-wrap:anywhere}
+.library-secondary-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(180px,1.4fr);gap:.75rem;padding-top:.8rem}
+.result-hint{margin:.75rem .2rem}
+.study-card{box-shadow:0 4px 16px rgba(35,42,45,.045)}
+.study-card .answer{line-height:1.85}
+#algorithmsView>.section-head{align-items:center;margin-bottom:.8rem}
+#algorithmsView>.section-head h2{font-size:1.3rem;margin:.2rem 0}
+#algorithmsView>.section-head .eyebrow{margin:0;font-size:.72rem}
+#algorithmsView>.section-head>p{max-width:38rem;margin:0;font-size:.85rem;line-height:1.65;color:var(--muted)}
+/* Reserve space for the sticky primary navigation above existing sidebars. */
+#algorithmsView .algorithm-lab-panel aside[class$="code-card"],
+#algorithmsView .algorithm-lab-panel aside[class$="explain-card"]{top:4.25rem}
+@media(min-width:1181px){.hardware-detail{top:4.25rem;max-height:calc(100vh - 5.25rem)}}
+.process-knowledge-links{display:grid;grid-template-columns:minmax(0,1fr)}
+.process-knowledge-links button{display:grid;gap:.35rem;width:100%;text-align:left;white-space:normal;line-height:1.65;padding:.65rem .75rem}
+.process-knowledge-links button span{font-size:.85rem;overflow-wrap:anywhere}
+.process-knowledge-links button small{font-size:.72rem;color:var(--muted);font-weight:400}
+@media(max-width:1050px){
+  .hero{flex-direction:row;flex-wrap:wrap;align-items:center;gap:.8rem}
+  .hero-actions{justify-content:flex-start}
+  .library-secondary-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .hero{align-items:flex-start;flex-direction:column}
+  #libraryView .stats div{padding:.65rem .75rem}
+  #libraryView .stats div:nth-child(2){border-right:0}
+  #libraryView .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .library-primary-filters,.library-secondary-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .library-primary-filters .search{grid-column:1/-1}
+  .library-secondary-filters label:last-child{grid-column:1/-1}
+  #algorithmsView>.section-head{align-items:flex-start;flex-direction:column;gap:.4rem}
+}

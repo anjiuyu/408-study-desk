@@ -1,0 +1,756 @@
+/*
+ * 计算机组成原理专用结构 / 机制图
+ * 只负责可视语法；知识关系、方向和选中状态均由 co-mechanism-visuals.js 提供。
+ */
+
+.co-mechanism {
+  --co-bg: #07191e;
+  --co-panel: rgba(10, 31, 37, 0.92);
+  --co-panel-strong: #0f2b31;
+  --co-surface: #18383e;
+  --co-surface-hover: #1c454a;
+  --co-border: rgba(150, 199, 202, 0.28);
+  --co-border-strong: #6f979b;
+  --co-text: #eef8f7;
+  --co-muted: #abc1c3;
+  --co-faint: #789397;
+  --co-data: #61ddce;
+  --co-address: #f3bf49;
+  --co-control: #ff826f;
+  --co-status: #a7a7ff;
+  --co-device: #a9bec1;
+  --co-logic: #65bff4;
+  --co-selected: #a6fff0;
+  --co-focus: #ffffff;
+  width: min(1480px, 100%);
+  min-width: 0;
+  margin: 0 auto;
+  color: var(--co-text);
+  font-family:
+    "Microsoft YaHei UI",
+    "PingFang SC",
+    "Noto Sans CJK SC",
+    system-ui,
+    sans-serif;
+  font-size: 16px;
+}
+
+.co-mechanism *,
+.co-mechanism *::before,
+.co-mechanism *::after {
+  box-sizing: border-box;
+}
+
+.co-mechanism-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 50px;
+  margin-bottom: 18px;
+}
+
+.co-mechanism-tabs {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 7px;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid rgba(145, 195, 198, 0.2);
+  border-radius: 13px;
+  background: rgba(8, 28, 34, 0.82);
+}
+
+.co-mechanism-tabs button,
+.co-mechanism-steps button {
+  min-height: 40px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--co-muted);
+  background: transparent;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.2;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+.co-mechanism-tabs button {
+  padding: 0 16px;
+}
+
+.co-mechanism-tabs button:hover {
+  color: var(--co-text);
+  background: rgba(90, 181, 177, 0.1);
+}
+
+.co-mechanism-tabs button.active {
+  border-color: rgba(105, 224, 211, 0.66);
+  color: #06272a;
+  background: #78e3d7;
+  box-shadow:
+    0 5px 18px rgba(57, 180, 169, 0.16),
+    inset 0 -2px rgba(0, 74, 73, 0.18);
+}
+
+.co-mechanism-tabs button:focus-visible,
+.co-mechanism-steps button:focus-visible {
+  outline: 3px solid rgba(166, 255, 240, 0.58);
+  outline-offset: 2px;
+}
+
+.co-mechanism-steps {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 4px 6px;
+  border: 1px solid rgba(162, 175, 255, 0.34);
+  border-radius: 13px;
+  background: rgba(31, 35, 67, 0.58);
+}
+
+.co-mechanism-steps[hidden] {
+  display: none;
+}
+
+.co-mechanism-steps button {
+  width: 40px;
+  padding: 0;
+  border-color: rgba(187, 194, 255, 0.25);
+  color: #e8e9ff;
+  background: rgba(112, 117, 207, 0.14);
+  font-size: 20px;
+}
+
+.co-mechanism-steps button:hover {
+  border-color: var(--co-status);
+  background: rgba(148, 150, 255, 0.22);
+}
+
+.co-mechanism-steps b {
+  min-width: 170px;
+  max-width: 330px;
+  color: #eeeeff;
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.co-mechanism-heading {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(280px, 0.72fr);
+  align-items: end;
+  gap: 28px;
+  margin-bottom: 16px;
+  padding: 0 4px;
+}
+
+.co-mechanism-heading > div {
+  min-width: 0;
+}
+
+.co-mechanism-heading span {
+  display: block;
+  margin-bottom: 7px;
+  color: #72ddd2;
+  font-size: 13px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.co-mechanism-heading h4 {
+  margin: 0;
+  color: var(--co-text);
+  font-size: clamp(30px, 2.5vw, 36px);
+  font-weight: 850;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+}
+
+.co-mechanism-heading p {
+  max-width: 620px;
+  margin: 0;
+  color: var(--co-muted);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.co-mechanism-canvas {
+  position: relative;
+  min-height: 500px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px;
+  border: 1px solid rgba(139, 193, 196, 0.26);
+  border-radius: 19px;
+  background:
+    linear-gradient(rgba(102, 169, 170, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(102, 169, 170, 0.035) 1px, transparent 1px),
+    radial-gradient(circle at 50% 28%, rgba(56, 155, 151, 0.11), transparent 44%),
+    rgba(5, 23, 28, 0.88);
+  background-size: 26px 26px, 26px 26px, auto, auto;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.025),
+    0 15px 45px rgba(0, 10, 13, 0.18);
+  scrollbar-color: rgba(107, 205, 198, 0.42) rgba(5, 23, 28, 0.5);
+}
+
+.co-mechanism-svg {
+  display: block;
+  width: 100%;
+  min-width: 940px;
+  height: auto;
+  min-height: 460px;
+  overflow: visible;
+  color: var(--co-text);
+  font-family: inherit;
+  shape-rendering: geometricPrecision;
+  text-rendering: geometricPrecision;
+}
+
+.co-mechanism-svg text {
+  user-select: none;
+  -webkit-user-select: none;
+  pointer-events: none;
+}
+
+.co-mechanism-selection {
+  min-height: 54px;
+  margin: 14px 0 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--co-data);
+  border-radius: 0 10px 10px 0;
+  color: #d1e4e5;
+  background: rgba(18, 54, 60, 0.74);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+/* 图元：统一的明暗层级与可点击状态 */
+
+.co-mechanism-object,
+.co-mechanism-edge {
+  cursor: pointer;
+  transition:
+    opacity 150ms ease,
+    filter 150ms ease;
+}
+
+.co-object-surface {
+  fill: var(--co-surface);
+  stroke: var(--co-border-strong);
+  stroke-width: 2.25;
+  vector-effect: non-scaling-stroke;
+  transition:
+    fill 150ms ease,
+    stroke 150ms ease,
+    stroke-width 150ms ease,
+    filter 150ms ease;
+}
+
+.co-mechanism-object:hover .co-object-surface {
+  fill: var(--co-surface-hover);
+  stroke: #8bb9bc;
+}
+
+.co-object-label {
+  fill: var(--co-text);
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: 0.01em;
+  paint-order: stroke;
+  stroke: rgba(6, 24, 29, 0.88);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.co-object-secondary {
+  fill: var(--co-muted);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  paint-order: stroke;
+  stroke: rgba(6, 24, 29, 0.9);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.co-mechanism-object.is-related .co-object-surface {
+  stroke: rgba(111, 222, 211, 0.9);
+  stroke-width: 3;
+}
+
+.co-mechanism-object.is-selected .co-object-surface,
+.co-mechanism-object.is-active .co-object-surface {
+  fill: #21534f;
+  stroke: var(--co-selected);
+  stroke-width: 4;
+  filter: drop-shadow(0 0 10px rgba(88, 224, 209, 0.24));
+}
+
+.co-mechanism-object.is-selected .co-object-label,
+.co-mechanism-object.is-active .co-object-label {
+  fill: #ffffff;
+}
+
+.co-mechanism-object:focus-visible {
+  outline: none;
+}
+
+.co-mechanism-object:focus-visible .co-object-surface {
+  stroke: var(--co-focus);
+  stroke-width: 4;
+  stroke-dasharray: 9 5;
+}
+
+/* “结构上下文”仍保留位置关系，但默认明确弱化。 */
+.co-mechanism-object[data-knowledge-role="context"],
+.co-mechanism-object.co-kind-context {
+  opacity: 0.52;
+  filter: saturate(0.48);
+}
+
+.co-mechanism-object[data-knowledge-role="context"] .co-object-surface,
+.co-mechanism-object.co-kind-context .co-object-surface {
+  fill: #162a2f;
+  stroke: #73898c;
+  stroke-dasharray: 8 6;
+}
+
+.co-mechanism-object[data-knowledge-role="context"].is-selected,
+.co-mechanism-object[data-knowledge-role="context"].is-related,
+.co-mechanism-object[data-knowledge-role="context"].is-active,
+.co-mechanism-object.co-kind-context.is-selected,
+.co-mechanism-object.co-kind-context.is-related,
+.co-mechanism-object.co-kind-context.is-active {
+  opacity: 1;
+  filter: none;
+}
+
+/* 选中后保留直接邻居，降低其余对象的视觉竞争。 */
+.co-mechanism-svg:has(.co-mechanism-object.is-selected)
+  .co-mechanism-object:not(.is-selected):not(.is-related):not(.is-active),
+.co-mechanism-svg:has(.co-mechanism-edge.is-selected)
+  .co-mechanism-object:not(.is-related):not(.is-active) {
+  opacity: 0.38;
+  filter: saturate(0.58);
+}
+
+.co-mechanism-svg:has(.co-mechanism-object.is-selected)
+  .co-mechanism-edge:not(.is-selected):not(.is-related):not(.is-active),
+.co-mechanism-svg:has(.co-mechanism-edge.is-selected)
+  .co-mechanism-edge:not(.is-selected):not(.is-active) {
+  opacity: 0.24;
+}
+
+/* 对象种类：颜色只作辅助，形状与文字仍承担主要辨识。 */
+
+.co-mechanism-object.co-kind-bit .co-object-surface {
+  fill: #243853;
+  stroke: #7599c6;
+}
+
+.co-mechanism-object.co-kind-register .co-object-surface {
+  fill: #193f43;
+  stroke: #6ec4bd;
+}
+
+.co-mechanism-object.co-kind-logic .co-object-surface {
+  fill: #173c50;
+  stroke: var(--co-logic);
+}
+
+.co-mechanism-object.co-kind-memory .co-object-surface {
+  fill: #1c3d46;
+  stroke: #74b9ca;
+}
+
+.co-mechanism-object.co-kind-address .co-object-surface {
+  fill: #463d22;
+  stroke: var(--co-address);
+}
+
+.co-mechanism-object.co-kind-data .co-object-surface {
+  fill: #17443f;
+  stroke: var(--co-data);
+}
+
+.co-mechanism-object.co-kind-control .co-object-surface {
+  fill: #49302f;
+  stroke: var(--co-control);
+}
+
+.co-mechanism-object.co-kind-status .co-object-surface {
+  fill: #353650;
+  stroke: var(--co-status);
+}
+
+.co-mechanism-object.co-kind-timing .co-object-surface {
+  fill: #243a55;
+  stroke: #7ba6e8;
+}
+
+.co-mechanism-object.co-kind-device .co-object-surface {
+  fill: #26393d;
+  stroke: var(--co-device);
+}
+
+/* 连接：透明命中层、语义线型、清楚的标签光晕。 */
+
+.co-edge-hitbox {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 20;
+  pointer-events: stroke;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-edge-path {
+  fill: none;
+  stroke: var(--co-device);
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke 150ms ease,
+    stroke-width 150ms ease,
+    opacity 150ms ease,
+    filter 150ms ease;
+}
+
+.co-edge-label {
+  fill: #e8f3f3;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  paint-order: stroke;
+  stroke: #07191e;
+  stroke-width: 6px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.co-mechanism-edge:hover .co-edge-path {
+  stroke-width: 4;
+  filter: drop-shadow(0 0 5px rgba(213, 244, 241, 0.24));
+}
+
+.co-mechanism-edge.is-related .co-edge-path {
+  stroke-width: 4;
+  opacity: 1;
+}
+
+.co-mechanism-edge.is-selected .co-edge-path,
+.co-mechanism-edge.is-active .co-edge-path {
+  stroke-width: 5;
+  filter: drop-shadow(0 0 7px currentColor);
+}
+
+.co-mechanism-edge.is-selected .co-edge-label,
+.co-mechanism-edge.is-active .co-edge-label,
+.co-mechanism-edge.is-related .co-edge-label {
+  fill: #ffffff;
+  font-weight: 900;
+}
+
+.co-mechanism-edge:focus-visible {
+  outline: none;
+}
+
+.co-mechanism-edge:focus-visible .co-edge-path {
+  stroke: var(--co-focus);
+  stroke-width: 5;
+  stroke-dasharray: 9 5;
+}
+
+.co-mechanism-edge.co-kind-data .co-edge-path {
+  stroke: var(--co-data);
+}
+
+.co-mechanism-edge.co-kind-address .co-edge-path {
+  stroke: var(--co-address);
+}
+
+.co-mechanism-edge.co-kind-control .co-edge-path {
+  stroke: var(--co-control);
+  stroke-dasharray: 9 7;
+}
+
+.co-mechanism-edge.co-kind-status .co-edge-path {
+  stroke: var(--co-status);
+  stroke-dasharray: 13 5 3 5;
+}
+
+.co-mechanism-edge.co-kind-device .co-edge-path {
+  stroke: var(--co-device);
+}
+
+.co-mechanism-edge.co-kind-logic .co-edge-path {
+  stroke: var(--co-logic);
+  stroke-dasharray: 3 5;
+}
+
+#co-arrow-data path,
+#co-arrow-data-start path {
+  fill: var(--co-data);
+}
+
+#co-arrow-address path,
+#co-arrow-address-start path {
+  fill: var(--co-address);
+}
+
+#co-arrow-control path,
+#co-arrow-control-start path {
+  fill: var(--co-control);
+}
+
+#co-arrow-status path,
+#co-arrow-status-start path {
+  fill: var(--co-status);
+}
+
+#co-arrow-device path,
+#co-arrow-device-start path {
+  fill: var(--co-device);
+}
+
+#co-arrow-logic path,
+#co-arrow-logic-start path {
+  fill: var(--co-logic);
+}
+
+/* 各类专用结构形状。 */
+
+.co-grid-cell {
+  fill: rgba(116, 164, 170, 0.18);
+  stroke: rgba(169, 207, 209, 0.34);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-grid-cell.is-marked {
+  fill: rgba(97, 221, 206, 0.38);
+  stroke: rgba(154, 244, 234, 0.76);
+}
+
+.co-disk-ring,
+.co-disk-sector,
+.co-register-notch,
+.co-table-line,
+.co-chip-pin,
+.co-bit-divider,
+.co-number-line,
+.co-number-arrow,
+.co-stack-edge,
+.co-wave-path,
+.co-timeline-line,
+.co-tree-path,
+.co-capacitor,
+.co-pointer-shape,
+.co-arm-shape,
+.co-head-shape,
+.co-request-line,
+.co-feedback-loop,
+.co-latch-path {
+  fill: none;
+  stroke: #93b3b6;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-disk-ring {
+  stroke: rgba(184, 220, 221, 0.52);
+}
+
+.co-disk-sector {
+  stroke: var(--co-address);
+  stroke-dasharray: 6 5;
+}
+
+.co-register-notch {
+  stroke: #b7d0d2;
+}
+
+.co-table-line {
+  stroke: rgba(169, 204, 207, 0.35);
+  stroke-width: 1.4;
+}
+
+.co-chip-pin {
+  stroke: #72c7c1;
+  stroke-width: 2.4;
+}
+
+.co-bit-divider {
+  stroke: rgba(216, 232, 233, 0.4);
+  stroke-width: 1.2;
+}
+
+.co-number-line,
+.co-number-arrow {
+  stroke: var(--co-data);
+  stroke-width: 3;
+}
+
+.co-stack-edge {
+  stroke: var(--co-address);
+  stroke-width: 4;
+}
+
+.co-bus-shape {
+  fill: none;
+  stroke: var(--co-data);
+  stroke-width: 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  filter: drop-shadow(0 0 5px rgba(89, 214, 201, 0.16));
+}
+
+.co-bus-shape.co-address {
+  stroke: var(--co-address);
+}
+
+.co-bus-shape.co-data {
+  stroke: var(--co-data);
+}
+
+.co-bus-shape.co-control {
+  stroke: var(--co-control);
+  stroke-width: 5;
+  stroke-dasharray: 10 7;
+}
+
+.co-wave-path {
+  stroke: #7faef1;
+  stroke-width: 3.5;
+}
+
+.co-timeline-line {
+  stroke: #769397;
+  stroke-width: 3;
+}
+
+.co-timeline-point {
+  fill: #18383e;
+  stroke: var(--co-data);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-tree-path {
+  stroke: #77c6c0;
+  stroke-width: 2.6;
+}
+
+.co-capacitor {
+  stroke: var(--co-address);
+  stroke-width: 3;
+}
+
+.co-pointer-shape {
+  stroke: var(--co-data);
+  stroke-width: 4;
+}
+
+.co-arm-shape {
+  stroke: #b5c9cb;
+  stroke-width: 7;
+}
+
+.co-arm-joint {
+  fill: #1a3f45;
+  stroke: var(--co-data);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-head-shape {
+  fill: rgba(243, 191, 73, 0.12);
+  stroke: var(--co-address);
+  stroke-width: 3;
+}
+
+.co-status-lamp {
+  fill: #304a4e;
+  stroke: var(--co-status);
+  stroke-width: 2.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.co-mechanism-object.is-selected .co-status-lamp,
+.co-mechanism-object.is-active .co-status-lamp {
+  fill: var(--co-status);
+  filter: drop-shadow(0 0 5px rgba(167, 167, 255, 0.54));
+}
+
+.co-lamp-label {
+  fill: #dfe7ff;
+  font-size: 12px;
+  font-weight: 850;
+  paint-order: stroke;
+  stroke: #07191e;
+  stroke-width: 3px;
+}
+
+.co-request-line {
+  stroke: #88afb2;
+  stroke-dasharray: 7 5;
+}
+
+.co-feedback-loop {
+  stroke: var(--co-status);
+  stroke-width: 3;
+  stroke-dasharray: 11 5 3 5;
+}
+
+.co-latch-path {
+  stroke: #7ba6e8;
+  stroke-width: 2.8;
+}
+
+@media (max-width: 960px) {
+  .co-mechanism-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .co-mechanism-steps {
+    align-self: flex-start;
+  }
+
+  .co-mechanism-heading {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .co-mechanism-heading h4 {
+    font-size: 30px;
+  }
+
+  .co-mechanism-canvas {
+    min-height: 440px;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-mechanism-object,
+  .co-mechanism-edge,
+  .co-object-surface,
+  .co-edge-path {
+    transition: none;
+  }
+}
