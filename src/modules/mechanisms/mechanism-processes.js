@@ -2052,11 +2052,20 @@
   if (pipelineOverlap) pipelineOverlap.parallelMode = "different-items";
 
   const SCENES_BY_ID = new Map(SCENES.map(scene => [scene.id, scene]));
+  const SCENE_SUBJECTS = [...new Set(SCENES.map(scene => scene.subject))];
+  const ALL_SUBJECTS = "全部";
+  const sceneSearchText = new Map(SCENES.map(scene => [
+    scene.id,
+    normalizeSceneSearch([
+      scene.title, scene.subject, scene.family, scene.subtitle, scene.kicker, scene.id,
+      ...(scene.scenarios || []).map(scenario => scenario.label)
+    ].join(" "))
+  ]));
   let mounted = false;
   let currentScene = null;
   let currentStep = 0;
   let currentScenarioId = "";
-  let currentSubject = "全部";
+  let pickerSubject = ALL_SUBJECTS;
   let playTimer = null;
   let refs = null;
   let zoomLevel = 1;
@@ -3170,44 +3179,75 @@
       `整体结构连接：${relationSummary(structureRelations) || "无静态直连"}`;
   }
 
-  function filteredScenes() {
-    return currentSubject === "全部" ? SCENES : SCENES.filter(scene => scene.subject === currentSubject);
+  function normalizeSceneSearch(text) {
+    return text.normalize("NFKC").toLowerCase().replace(/[\p{White_Space}\p{Punctuation}]/gu, "");
   }
 
   function renderSubjectTabs() {
-    const subjects = ["全部", ...new Set(SCENES.map(scene => scene.subject))];
-    refs.subjectTabs.replaceChildren(...subjects.map(subject => {
+    refs.subjectTabs.replaceChildren(...[ALL_SUBJECTS, ...SCENE_SUBJECTS].map(subject => {
       const button = document.createElement("button");
       button.type = "button";
+      button.dataset.subject = subject;
       button.textContent = subject;
-      button.classList.toggle("active", subject === currentSubject);
       button.onclick = () => {
-        currentSubject = subject;
-        const available = filteredScenes();
-        if (!available.includes(currentScene)) {
-          currentScene = available[0];
-          currentStep = 0;
-          chooseScenario(currentScene);
-          resetViewport();
-        }
-        renderSubjectTabs();
-        renderSceneOptions();
-        render();
+        pickerSubject = subject;
+        renderScenePicker();
       };
       return button;
     }));
   }
 
-  function renderSceneOptions() {
-    const available = filteredScenes();
-    refs.sceneSelect.replaceChildren(...available.map(scene => {
-      const option = document.createElement("option");
-      option.value = scene.id;
-      option.textContent = `${scene.family}｜${scene.title}`;
-      option.selected = scene.id === currentScene.id;
-      return option;
-    }));
-    refs.sceneCount.textContent = `${available.length} 个场景`;
+  function createSceneOption(scene) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "process-scene-option";
+    const title = document.createElement("strong");
+    title.textContent = scene.title;
+    const topic = document.createElement("small");
+    topic.textContent = scene.id === currentScene.id ? `${scene.family} · 当前场景` : scene.family;
+    if (scene.id === currentScene.id) button.setAttribute("aria-current", "true");
+    button.append(title, topic);
+    button.onclick = () => {
+      refs.picker.close();
+      if (scene.id !== currentScene.id) setScene(scene.id);
+    };
+    return button;
+  }
+
+  function renderScenePicker() {
+    for (const button of refs.subjectTabs.children) {
+      button.setAttribute("aria-pressed", String(button.dataset.subject === pickerSubject));
+    }
+    const terms = refs.pickerSearch.value.normalize("NFKC").split(/\s+/u).map(normalizeSceneSearch).filter(Boolean);
+    const matches = SCENES.filter(scene =>
+      (pickerSubject === ALL_SUBJECTS || pickerSubject === scene.subject) &&
+      terms.every(term => sceneSearchText.get(scene.id).includes(term))
+    );
+    const groups = [];
+    for (const subject of SCENE_SUBJECTS) {
+      const scenes = matches.filter(scene => scene.subject === subject);
+      if (!scenes.length) continue;
+      const group = document.createElement("section");
+      group.className = "process-scene-group";
+      const heading = document.createElement("h3");
+      heading.textContent = subject;
+      group.append(heading, ...scenes.map(createSceneOption));
+      groups.push(group);
+    }
+    refs.pickerResults.replaceChildren(...groups);
+    refs.pickerResults.scrollTop = 0;
+    refs.sceneCount.textContent = matches.length
+      ? `${matches.length} 个场景`
+      : "没有匹配的场景。试试其他关键词或切换科目。";
+  }
+
+  function openScenePicker() {
+    stopPlayback();
+    pickerSubject = ALL_SUBJECTS;
+    refs.pickerSearch.value = "";
+    renderScenePicker();
+    refs.picker.showModal();
+    refs.pickerSearch.focus();
   }
 
   function renderKnowledgeLinks(scene) {
@@ -3334,6 +3374,7 @@
     currentStep = Math.max(0, Math.min(steps.length - 1, currentStep));
     const current = steps[currentStep];
     if (!current) return;
+    refs.sceneLocation.textContent = `${currentScene.subject} / ${currentScene.family}`;
     refs.priority.textContent = currentScene.priority;
     refs.kicker.textContent = currentScene.kicker;
     refs.title.textContent = currentScene.title;
@@ -3355,17 +3396,15 @@
   }
 
   function setScene(sceneId, stepIndex = 0, scenarioId = "") {
-    const target = SCENES_BY_ID.get(sceneId) || filteredScenes()[0] || SCENES[0];
+    const target = SCENES_BY_ID.get(sceneId) || SCENES[0];
     currentScene = target;
-    currentSubject = currentSubject === "全部" || target.subject === currentSubject ? currentSubject : "全部";
     chooseScenario(target, scenarioId);
     const steps = activeSteps(target);
     const safeStep = Number.isFinite(stepIndex) && Number.isInteger(stepIndex) ? stepIndex : 0;
     currentStep = Math.max(0, Math.min(steps.length - 1, safeStep));
     stopPlayback();
     resetViewport();
-    renderSubjectTabs();
-    renderSceneOptions();
+    if (refs?.picker.open) renderScenePicker();
     render();
   }
 
@@ -3379,7 +3418,12 @@
     }
     refs = {
       subjectTabs: document.getElementById("processSubjectTabs"),
-      sceneSelect: document.getElementById("processSceneSelect"),
+      sceneLocation: document.getElementById("processSceneLocation"),
+      picker: document.getElementById("processPicker"),
+      pickerOpen: document.getElementById("processPickerOpen"),
+      pickerClose: document.getElementById("processPickerClose"),
+      pickerSearch: document.getElementById("processPickerSearch"),
+      pickerResults: document.getElementById("processPickerResults"),
       sceneCount: document.getElementById("processSceneCount"),
       priority: document.getElementById("processPriorityBadge"),
       kicker: document.getElementById("processSceneKicker"),
@@ -3406,7 +3450,21 @@
       knowledgeLinks: document.getElementById("processKnowledgeLinks")
     };
     if (Object.values(refs).some(value => !value)) throw new Error("机制过程页面缺少必要挂载节点");
-    refs.sceneSelect.addEventListener("change", () => setScene(refs.sceneSelect.value));
+    refs.pickerOpen.addEventListener("click", openScenePicker);
+    refs.pickerClose.addEventListener("click", () => refs.picker.close());
+    refs.pickerSearch.addEventListener("input", renderScenePicker);
+    refs.pickerSearch.addEventListener("keydown", event => {
+      if (event.isComposing) return;
+      const choices = refs.pickerResults.querySelectorAll("button");
+      const first = choices[0];
+      if (event.key === "ArrowDown" && first) {
+        event.preventDefault();
+        first.focus();
+      } else if (event.key === "Enter" && choices.length === 1) {
+        event.preventDefault();
+        first.click();
+      }
+    });
     refs.zoomOut.addEventListener("click", () => setZoom(zoomLevel - 0.14));
     refs.zoomFit.addEventListener("click", resetViewport);
     refs.zoomIn.addEventListener("click", () => setZoom(zoomLevel + 0.14));
@@ -3450,8 +3508,8 @@
     currentStep = Math.min(requestedStep, activeSteps().length - 1);
     mounted = true;
     renderSubjectTabs();
-    renderSceneOptions();
     render();
+    refs.pickerOpen.disabled = false;
     window.addEventListener("popstate", () => {
       const stateUrl = new URL(location.href);
       if (stateUrl.searchParams.get("view") !== "processes") return;
@@ -3475,7 +3533,10 @@
     actorTextLayout,
     mount,
     setScene,
-    pause: stopPlayback
+    pause() {
+      stopPlayback();
+      if (refs?.picker.open) refs.picker.close();
+    }
   });
 })(window);
 
