@@ -261,7 +261,17 @@ function renderTermDialog(term){
   const links=$("#termDialogLinks"),relations=visibleRelations(term),relatedBox=$(".term-dialog-related");links.innerHTML="";relatedBox.hidden=!relations.length;for(const relation of relations)links.append(makeRelationButton(relation,openNested));
 }
 
-function initOptions(){const activeSubjects=new Set(releaseAssets?.metadata.subjects||entries().map(e=>e.subject));Object.keys(SUBJECTS).forEach(subject=>{const editorOption=document.createElement("option");editorOption.value=editorOption.textContent=subject;$("#entrySubject").append(editorOption);if(activeSubjects.has(subject)){const filterOption=document.createElement("option");filterOption.value=filterOption.textContent=subject;$("#subjectFilter").append(filterOption);}});}
+function initOptions(){
+  const activeSubjects=new Set(releaseAssets?.metadata.subjects||entries().map(e=>e.subject));
+  const editor=$("#entrySubject"),filter=$("#subjectFilter"),quizSubjects=$("#quizSubjectOptions");
+  for(const subject of Object.keys(SUBJECTS)){
+    const option=document.createElement("option");
+    option.value=option.textContent=subject;
+    editor.append(option);
+    quizSubjects.append(option.cloneNode(true));
+    if(activeSubjects.has(subject))filter.append(option.cloneNode(true));
+  }
+}
 function updateLibraryFilterSummary(){
   const summary=$("#libraryFilterSummary");if(!summary)return;
   const labels=["sourceKindFilter","sourceTagFilter","skillFilter","levelFilter","sortOrder"].flatMap(id=>{
@@ -726,13 +736,19 @@ function startQuiz(){
   applyFilters({resetLimit:false,render:false});quizReturnFocus=document.activeElement;
   const dialog=$("#quizSetup");if(!dialog.open)dialog.showModal();updateQuizPreview();
 }
-function selectedQuizQueue(){
-  const pool=$("#quizScope").value==="all"?entries():filtered;
+function quizScopeEntries(){
+  const scope=$("#quizScope").value;
+  if(scope==="current")return filtered;
+  const all=entries();
+  return scope==="all"?all:all.filter(entry=>entry.subject===scope);
+}
+function selectedQuizQueue(pool=quizScopeEntries()){
   return StudyReview.buildQueue(pool,state.progress,{date:today(),mode:$("#quizMode").value,limit:$("#quizLimit").value,newLimit:$("#quizNewLimit").value});
 }
 function updateQuizPreview(){
-  const queue=selectedQuizQueue(),newCount=queue.filter(e=>pstate(e.id).level==null).length;
-  $("#quizPreview").textContent="本轮 "+queue.length+" 张：已学 "+(queue.length-newCount)+" 张，未学 "+newCount+" 张。当前筛选范围共 "+filtered.length+" 张。";
+  const pool=quizScopeEntries(),queue=selectedQuizQueue(pool);
+  const newCount=queue.filter(e=>pstate(e.id).level==null).length;
+  $("#quizPreview").textContent=`本轮 ${queue.length} 张（已学 ${queue.length-newCount} 张，未学 ${newCount} 张）。所选范围共 ${pool.length} 张。`;
   $("#beginQuiz").disabled=!queue.length;
   $("#quizNewLimit").disabled=$("#quizMode").value!=="due-new";
 }

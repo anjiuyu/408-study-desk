@@ -286,16 +286,23 @@
       </div>
 
       <section class="process-toolbar" aria-label="机制过程选择">
-        <div id="processSubjectTabs" class="process-subject-tabs" role="group" aria-label="按科目筛选"></div>
-        <label class="process-scene-select">
-          <span>当前场景</span>
-          <select id="processSceneSelect"></select>
-        </label>
-        <div class="process-priority">
-          <span id="processPriorityBadge">P0 核心</span>
-          <b id="processSceneCount"></b>
-        </div>
+        <p id="processSceneLocation" class="process-scene-location"></p>
+        <span id="processPriorityBadge" class="process-priority"></span>
+        <button id="processPickerOpen" type="button" class="process-picker-trigger" aria-haspopup="dialog" aria-controls="processPicker" disabled>切换场景</button>
       </section>
+
+      <dialog id="processPicker" class="process-picker" aria-labelledby="processPickerTitle">
+        <div class="process-picker-head">
+          <div class="process-picker-heading">
+            <h2 id="processPickerTitle">选择机制场景</h2>
+            <button id="processPickerClose" type="button" aria-label="关闭场景选择">关闭</button>
+          </div>
+          <input id="processPickerSearch" type="search" aria-label="搜索机制场景" placeholder="搜索场景或专题，例如 TLB、PV、DMA" autocomplete="off" autofocus>
+          <div id="processSubjectTabs" class="process-subject-tabs" role="group" aria-label="按科目筛选"></div>
+          <p id="processSceneCount" class="process-picker-status" role="status"></p>
+        </div>
+        <div id="processPickerResults" class="process-picker-results"></div>
+      </dialog>
 
       <div class="process-workspace">
         <section class="process-stage-card" aria-labelledby="processSceneTitle">
@@ -1685,9 +1692,15 @@
   <dialog id="quizSetup" class="quiz-panel" aria-labelledby="quizSetupTitle">
     <div class="quiz-shell">
       <h2 id="quizSetupTitle">安排本轮复习</h2>
-      <p>到期卡优先；未学卡单独限量。当前筛选沿用“知识与错题”中的条件。</p>
+      <p>可直接选科目，也可沿用「知识与错题」的当前筛选。</p>
       <div class="review-settings">
-        <label>范围<select id="quizScope"><option value="current">当前筛选</option><option value="all">全部科目与卡片</option></select></label>
+        <label>复习范围
+          <select id="quizScope">
+            <option value="current">当前筛选</option>
+            <option value="all">全部科目与卡片</option>
+            <optgroup id="quizSubjectOptions" label="按科目"></optgroup>
+          </select>
+        </label>
         <label>内容<select id="quizMode"><option value="due-new">到期优先，少量新卡</option><option value="due">仅已学到期卡</option><option value="new">仅未学卡</option><option value="all">范围内全部卡（含未到期）</option></select></label>
         <label>本轮最多<input id="quizLimit" type="number" min="1" max="100" value="20"></label>
         <label>其中新卡最多<input id="quizNewLimit" type="number" min="0" max="100" value="5"></label>
